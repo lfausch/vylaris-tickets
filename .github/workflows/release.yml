@@ -1,0 +1,87 @@
+name: Release veröffentlichen
+
+# Manuell starten (Actions -> «Release veröffentlichen» -> Run workflow). Die Versionsnummer kommt aus der Datei VERSION.
+# Ablauf: Tests -> Assets bauen und einchecken -> Release samt Notizen erzeugen -> vendor.zip anhängen.
+# Das Update-System der Installationen sieht ein Release, sobald es veröffentlicht ist.
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: 'Zusätzliche Release-Notizen (optional, stehen über den automatisch erzeugten Änderungen)'
+        required: false
+        default: ''
+      prerelease:
+        description: 'Als Vorabversion markieren (wird vom Updater nicht als «neueste» angeboten)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Version lesen und prüfen
+        id: v
+        run: |
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::VERSION «$VERSION» ist keine gültige Nummer (erwartet z. B. 1.24.0)"; exit 1; }
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "::error::Das Release v$VERSION existiert bereits. Erhöhe zuerst die Nummer in VERSION."; exit 1
+          fi
+          grep -q "v$VERSION" README.md || echo "::warning::README.md nennt v$VERSION nicht (Beispiel-Tag nicht aktualisiert)."
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite
+          coverage: none
+
+      - name: Tests
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Assets bauen und einchecken
+        run: |
+          npm ci && npm run build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A public/build
+          git diff --cached --quiet || { git commit -m "Assets neu gebaut für v${{ steps.v.outputs.version }} [skip ci]" && git push origin HEAD:main; }
+
+      - name: Release erzeugen
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          NOTES: ${{ inputs.notes }}
+          PRE: ${{ inputs.prerelease }}
+        run: |
+          printf '%s\n' "$NOTES" > notes.md
+          ARGS=(--target "$(git rev-parse HEAD)" --title "Vylaris Tickets $VERSION" --generate-notes --notes-file notes.md)
+          [ "$PRE" = "true" ] && ARGS+=(--prerelease) || ARGS+=(--latest)
+          gh release create "v$VERSION" "${ARGS[@]}"
+
+      # Ereignisse, die der Workflow-Token auslöst, starten keine weiteren Workflows: Das Vendor-Paket stossen wir deshalb selbst an.
+      - name: Vendor-Paket anhängen
+        run: gh workflow run release-vendor.yml -f tag="v${{ steps.v.outputs.version }}"
