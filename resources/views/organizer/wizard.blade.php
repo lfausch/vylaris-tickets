@@ -15,7 +15,7 @@
 @endphp
 <div class="mx-auto max-w-3xl" x-data="eventWizard(@js($config))">
     <div class="mb-6">
-        <h1 class="text-2xl font-extrabold tracking-tight">Neues Event</h1>
+        <h1 class="page-title">Neues Event</h1>
         <p class="text-sm text-slate-500">In fünf kurzen Schritten ist dein Event samt Tickets bereit.</p>
     </div>
 

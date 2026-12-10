@@ -5,7 +5,7 @@
 <a href="{{ route('organizer.scan.index', $organizer) }}" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand"><x-icon name="arrow-left" :size="14" />Einlass</a>
 <div class="mb-5 mt-1 flex flex-wrap items-center justify-between gap-3">
     <div>
-        <h1 class="text-2xl font-extrabold tracking-tight">{{ $event->title }}</h1>
+        <h1 class="page-title">{{ $event->title }}</h1>
         <p class="text-sm text-slate-500">Einlass-Anzeige · Smartphone als Kamera-Scanner</p>
     </div>
     <a href="{{ route('organizer.scan.show', [$organizer, $event]) }}" class="btn btn-ghost">Scanner im Browser</a>

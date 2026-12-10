@@ -3,7 +3,7 @@
 @section('title', $party->exists ? 'Einladung bearbeiten' : 'Neue Einladung')
 @section('subnav') @include('organizer._subnav') @endsection
 @section('content')
-<h1 class="mb-6 text-2xl font-extrabold tracking-tight">{{ $party->exists ? 'Einladung bearbeiten' : 'Neue Einladung' }}</h1>
+<h1 class="page-title mb-6">{{ $party->exists ? 'Einladung bearbeiten' : 'Neue Einladung' }}</h1>
 <form method="POST" action="{{ $party->exists ? route('organizer.parties.update', [$organizer, $party]) : route('organizer.parties.store', $organizer) }}" enctype="multipart/form-data"
       data-draft="party-{{ $party->exists ? $party->id : 'neu' }}" class="max-w-3xl space-y-6" x-data="{ theme: '{{ old('theme', $party->theme) }}', companions: {{ old('allow_companions', $party->allow_companions) ? 'true' : 'false' }} }">
     @csrf
@@ -91,7 +91,7 @@
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="allow_comments" value="1" @checked(old('allow_comments', $party->allow_comments)) class="rounded border-slate-300"> Gäste dürfen Kommentare schreiben</label>
     </div>
 
-    <div class="flex gap-3">
+    <div class="form-actions">
         <button class="btn btn-primary">Speichern</button>
         <a href="{{ $party->exists ? route('organizer.parties.show', [$organizer, $party]) : route('organizer.parties.index', $organizer) }}" class="btn btn-ghost">Abbrechen</a>
     </div>

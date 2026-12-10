@@ -40,18 +40,19 @@
     @unless ($indexable)<meta name="robots" content="noindex,nofollow">@endunless
     @if ($indexable)<link rel="canonical" href="{{ route('shop.event', [$organizer, $event]) }}"><script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>@endif
 @endpush
-<a href="{{ route('shop.organizer', $organizer) }}" class="text-sm text-slate-500 hover:text-brand">← {{ $organizer->name }}</a>
+<a href="{{ route('shop.organizer', $organizer) }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand"><x-icon name="arrow-left" :size="15" />{{ $organizer->name }}</a>
 @if ($event->coverUrl())
-    <img src="{{ $event->coverUrl() }}" alt="" class="mt-3 aspect-[16/9] w-full rounded-2xl object-cover shadow-lg">
+    <img src="{{ $event->coverUrl() }}" alt="" class="mt-3 aspect-[16/9] w-full rounded-2xl object-cover">
 @endif
-<div class="mt-4 mb-6">
-    @if ($event->categoryLabel())<span class="chip mb-2">{{ $event->categoryLabel() }}</span>@endif
-    <div class="text-sm font-medium text-brand">{{ $event->starts_at->translatedFormat('l, d. F Y · H:i') }} Uhr{{ $event->type !== \App\Enums\EventType::Onsite ? ' · '.$event->type->label() : '' }}</div>
-    <h1 class="mt-1 text-3xl font-bold">{{ $event->title }}</h1>
-    @if ($event->type->hasVenue())<p class="text-slate-600">{{ $event->venue_name }}@if ($event->venue_address), {{ $event->venue_address }}@endif</p>@endif
-    @if ($event->doors_open_at)<p class="text-sm text-slate-500">Einlass ab {{ $event->doors_open_at->format('H:i') }} Uhr</p>@endif
+<div class="mb-6 mt-4">
+    @if ($event->categoryLabel())<span class="badge badge-brand mb-2">{{ $event->categoryLabel() }}</span>@endif
+    <h1 class="text-3xl font-bold tracking-tight">{{ $event->title }}</h1>
+    <ul class="mt-4 space-y-2">
+        <li class="fact"><x-icon name="calendar" :size="18" /><span><strong class="font-semibold text-slate-900">{{ $event->starts_at->translatedFormat('l, d. F Y') }}</strong>, {{ $event->starts_at->format('H:i') }} Uhr{{ $event->type !== \App\Enums\EventType::Onsite ? ' · '.$event->type->label() : '' }}@if ($event->doors_open_at)<span class="block text-slate-500">Einlass ab {{ $event->doors_open_at->format('H:i') }} Uhr</span>@endif</span></li>
+        @if ($event->type->hasVenue())<li class="fact"><x-icon name="pin" :size="18" /><span>{{ $event->venue_name }}@if ($event->venue_address)<span class="block text-slate-500">{{ $event->venue_address }}</span>@endif</span></li>@endif
+    </ul>
     @if ($event->status === \App\Enums\EventStatus::Published && ! $event->is_blocked)
-        <button type="button" class="mt-3 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand" x-data="{ done: false }"
+        <button type="button" class="btn btn-secondary btn-sm mt-4" x-data="{ done: false }"
             @click="const d = { title: @js($event->title), url: @js(route('shop.event', [$organizer, $event])) }; if (navigator.share) { navigator.share(d).catch(() => {}) } else { navigator.clipboard?.writeText(d.url).then(() => { done = true; setTimeout(() => done = false, 1800) }) }">
             <x-icon name="share" :size="15" /><span x-text="done ? 'Link kopiert' : 'Teilen'">Teilen</span>
         </button>
@@ -85,10 +86,10 @@
 <form method="POST" action="{{ route('shop.order', [$organizer, $event]) }}" x-data="shop(@js($config))" @submit="checkAll($event)" class="space-y-6">
     @csrf
     <div class="card space-y-4">
-        <h2 class="text-lg font-semibold">Tickets</h2>
+        <h2 class="flex items-center gap-2.5 text-lg font-semibold"><span class="step-num" aria-hidden="true">1</span>Tickets wählen</h2>
         @foreach ($types as $t)
             @continue($t['seated'])
-            <div class="flex items-center justify-between gap-4 border-b border-slate-100 pb-4 last:border-0 last:pb-0">
+            <div class="flex items-center justify-between gap-4 border-b border-slate-100 pb-4 last:border-0 last:pb-0" :class="Number(items[{{ $t['id'] }}] || 0) > 0 && 'is-picked'">
                 <div>
                     <div class="font-medium">{{ $t['name'] }}</div>
                     @if ($t['description'])<div class="text-sm text-slate-500">{{ $t['description'] }}</div>@endif
@@ -99,9 +100,11 @@
                 @elseif (! $t['on_sale'])
                     <span class="text-sm text-slate-500">Nicht im Verkauf</span>
                 @else
-                    <select name="items[{{ $t['id'] }}]" x-model.number="items[{{ $t['id'] }}]" class="input w-24">
-                        @for ($i = 0; $i <= $t['max']; $i++)<option value="{{ $i }}">{{ $i }}</option>@endfor
-                    </select>
+                    <div class="stepper" role="group" aria-label="Anzahl {{ $t['name'] }}">
+                        <button type="button" class="stepper-btn" aria-label="Eine {{ $t['name'] }} weniger" :disabled="!items[{{ $t['id'] }}]" @click="items[{{ $t['id'] }}] = Math.max(0, Number(items[{{ $t['id'] }}] || 0) - 1)"><x-icon name="minus" :size="18" /></button>
+                        <input type="number" name="items[{{ $t['id'] }}]" x-model.number="items[{{ $t['id'] }}]" min="0" max="{{ $t['max'] }}" inputmode="numeric" class="stepper-value" aria-label="Anzahl {{ $t['name'] }}" @change="items[{{ $t['id'] }}] = Math.min({{ $t['max'] }}, Math.max(0, Math.floor(Number($event.target.value) || 0)))">
+                        <button type="button" class="stepper-btn" aria-label="Eine {{ $t['name'] }} mehr" :disabled="Number(items[{{ $t['id'] }}] || 0) >= {{ $t['max'] }}" @click="items[{{ $t['id'] }}] = Math.min({{ $t['max'] }}, Number(items[{{ $t['id'] }}] || 0) + 1)"><x-icon name="plus" :size="18" /></button>
+                    </div>
                 @endif
             </div>
         @endforeach
@@ -123,7 +126,7 @@
     @if ($event->personalize_tickets)
         <div class="card space-y-4" x-show="slots.length" x-cloak>
             <div>
-                <h2 class="text-lg font-semibold">Angaben zu den Personen</h2>
+                <h2 class="flex items-center gap-2.5 text-lg font-semibold"><span class="step-num" aria-hidden="true">2</span>Angaben zu den Personen</h2>
                 <p class="text-sm text-slate-500">Jedes Ticket gilt für eine Person. Die Angaben stehen auf dem Ticket.</p>
             </div>
             {{-- Fortschritt: eine Person nach der anderen --}}
@@ -159,8 +162,8 @@
         </div>
     @endif
 
-    <div class="card space-y-4">
-        <h2 class="text-lg font-semibold">Deine Angaben</h2>
+    <div class="card space-y-4" id="angaben">
+        <h2 class="flex items-center gap-2.5 text-lg font-semibold"><span class="step-num" aria-hidden="true">{{ $event->personalize_tickets ? 3 : 2 }}</span>Deine Angaben</h2>
         <div class="grid gap-4 sm:grid-cols-2">
             <x-field name="name" label="Name" required autocomplete="name" />
             <x-field name="email" label="E-Mail" type="email" required autocomplete="email" hint="Hierhin senden wir deine Tickets." />
@@ -177,8 +180,8 @@
         @endif
     </div>
 
-    <div class="card space-y-3">
-        <h2 class="text-lg font-semibold">Zahlung</h2>
+    <div class="card space-y-3" id="zahlung">
+        <h2 class="flex items-center gap-2.5 text-lg font-semibold"><span class="step-num" aria-hidden="true">{{ $event->personalize_tickets ? 4 : 3 }}</span>Zahlung</h2>
         <template x-if="total > 0">
             <div class="space-y-2">
                 @forelse ($methods as $key => $label)
@@ -196,6 +199,15 @@
             <button class="btn btn-primary" :disabled="count === 0" :class="count === 0 && 'opacity-50'">Weiter</button>
         </div>
         <p class="text-xs text-slate-500">Der angezeigte Betrag ist ohne Gutschein. Einen Rabatt ziehen wir beim Abschluss ab.</p>
+    </div>
+
+    {{-- Feste Leiste: zeigt Auswahl und Total, führt zum nächsten Schritt --}}
+    <div class="h-20" x-show="count > 0 && !payVisible" x-cloak aria-hidden="true"></div>
+    <div class="buybar" x-show="count > 0 && !payVisible" x-cloak x-transition.opacity>
+        <div class="mx-auto flex max-w-4xl items-center justify-between gap-4">
+            <div class="min-w-0"><div class="text-xs text-slate-500"><span x-text="count"></span> <span x-text="count === 1 ? 'Ticket' : 'Tickets'"></span></div><div class="text-lg font-bold leading-tight" x-text="format(total)"></div></div>
+            <button type="button" class="btn btn-primary btn-lg shrink-0" @click="document.getElementById('angaben').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })">Weiter<x-icon name="chevron" :size="18" class="rotate-90" /></button>
+        </div>
     </div>
 </form>
 @else

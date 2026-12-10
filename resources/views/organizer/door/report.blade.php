@@ -6,7 +6,7 @@
 <a href="{{ route('organizer.door.sessions', [$organizer, $event]) }}" class="text-sm text-slate-500 hover:text-brand print:hidden">← Alle Schichten</a>
 <div class="mt-2 mb-6 flex flex-wrap items-start justify-between gap-3">
     <div>
-        <h1 class="text-2xl font-bold">Kassenabschluss</h1>
+        <h1 class="page-title">Kassenabschluss</h1>
         <p class="text-sm text-slate-500">{{ $event->title }} · {{ $session->user->name }} · {{ $session->opened_at->format('d.m.Y H:i') }} bis {{ $session->closed_at?->format('H:i') ?? 'offen' }}</p>
     </div>
     <div class="flex gap-2 print:hidden">
@@ -16,11 +16,11 @@
 </div>
 
 <div class="grid gap-4 sm:grid-cols-3">
-    <div class="card"><div class="text-sm text-slate-500">Umsatz total</div><div class="text-2xl font-bold">{{ $money($stats['paid']) }}</div><div class="text-sm text-slate-500">{{ $stats['tickets'] }} Tickets</div></div>
-    <div class="card"><div class="text-sm text-slate-500">Bargeld laut System</div><div class="text-2xl font-bold">{{ $money($stats['expected_cash']) }}</div><div class="text-sm text-slate-500">inkl. {{ $money($session->opening_float_cents) }} Anfangsbestand</div></div>
+    <div class="stat"><div class="stat-label">Umsatz total</div><div class="stat-value">{{ $money($stats['paid']) }}</div><div class="text-sm text-slate-500">{{ $stats['tickets'] }} Tickets</div></div>
+    <div class="stat"><div class="stat-label">Bargeld laut System</div><div class="stat-value">{{ $money($stats['expected_cash']) }}</div><div class="text-sm text-slate-500">inkl. {{ $money($session->opening_float_cents) }} Anfangsbestand</div></div>
     @if ($session->counted_cash_cents !== null)
         @php($diff = $session->counted_cash_cents - $stats['expected_cash'])
-        <div class="card"><div class="text-sm text-slate-500">Gezählt</div><div class="text-2xl font-bold">{{ $money($session->counted_cash_cents) }}</div>
+        <div class="stat"><div class="stat-label">Gezählt</div><div class="stat-value">{{ $money($session->counted_cash_cents) }}</div>
             <div class="text-sm font-medium {{ $diff === 0 ? 'text-emerald-700' : 'text-red-600' }}">Differenz {{ $diff > 0 ? '+' : '' }}{{ \App\Support\Money::input($diff) }}</div></div>
     @endif
 </div>

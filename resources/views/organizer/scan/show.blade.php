@@ -18,9 +18,9 @@
     ];
 @endphp
 <style>html, body { overscroll-behavior-y: contain; }</style>
-<a href="{{ route('organizer.scan.index', $organizer) }}" class="text-sm text-slate-500 hover:text-brand">← Einlass</a>
+<a href="{{ route('organizer.scan.index', $organizer) }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand"><x-icon name="arrow-left" :size="15" />Einlass</a>
 <div class="mb-4 mt-1 flex flex-wrap items-center justify-between gap-2">
-    <h1 class="text-2xl font-bold">{{ $event->title }}</h1>
+    <h1 class="page-title">{{ $event->title }}</h1>
     <a href="{{ route('organizer.scan.display', [$organizer, $event]) }}" class="btn btn-ghost">Anzeige am PC, Handy als Scanner</a>
 </div>
 

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Dashboard')
 @section('content')
-<h1 class="mb-6 text-2xl font-bold">Willkommen, {{ auth()->user()->name }}</h1>
+<h1 class="page-title mb-6">Willkommen, {{ auth()->user()->name }}</h1>
 @can('platform-admin')
     <a href="{{ route('admin.dashboard') }}" class="card card-link">
         <div class="font-semibold">Plattform-Administration</div>

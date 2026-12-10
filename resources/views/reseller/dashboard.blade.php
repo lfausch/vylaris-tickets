@@ -2,7 +2,7 @@
 @section('title', $reseller->name)
 @section('subnav') @include('reseller._subnav') @endsection
 @section('content')
-<h1 class="mb-6 text-2xl font-bold">{{ $reseller->name }}</h1>
+<h1 class="page-title mb-6">{{ $reseller->name }}</h1>
 <div class="grid gap-4 sm:grid-cols-2">
     <div class="card space-y-4"><div class="text-sm font-semibold">Limits</div>
         @include('reseller._meter', ['label' => 'Veranstalter', 'used' => $organizerCount, 'max' => $reseller->max_organizers])
@@ -18,7 +18,7 @@
     </div>
 @endif
 <h2 class="mb-3 mt-8 font-semibold">Neueste Veranstalter</h2>
-<div class="card divide-y divide-slate-100 p-0">
+<div class="card divide-y divide-slate-100 overflow-hidden p-0">
     @forelse ($organizers as $o)
         <a href="{{ route('organizer.dashboard', $o) }}" class="block px-6 py-3 font-medium hover:bg-slate-50">{{ $o->name }}</a>
     @empty

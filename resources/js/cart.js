@@ -16,6 +16,7 @@ export default function cart(config) {
         attendees: config.attendees || null,
         holders: config.old?.holders && !Array.isArray(config.old.holders) ? JSON.parse(JSON.stringify(config.old.holders)) : {},
         today: new Date().toISOString().slice(0, 10),
+        payVisible: false, // Zahlungsbereich im Sichtfeld (feste Kaufleiste ausblenden)
         step: 0, // aktuell angezeigte Person (eine nach der anderen ausfüllen)
 
         get attendeeFields() { return this.attendees?.fields || []; },
@@ -59,6 +60,10 @@ export default function cart(config) {
         },
 
         init() {
+            const pay = this.$root.querySelector?.('#zahlung');
+            if (pay && 'IntersectionObserver' in window) {
+                new IntersectionObserver(([e]) => { this.payVisible = e.isIntersecting; }, { threshold: 0.15 }).observe(pay);
+            }
             this.floorId = this.floors[0]?.id ?? null;
             // Alte Wahl (nach einem Fehler) wiederherstellen: Tische mit Einzelplätzen brauchen mindestens 1 Platz.
             Object.keys(this.sel).forEach((id) => { if (!this.byId(Number(id)).id) delete this.sel[id]; });

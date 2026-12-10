@@ -2,7 +2,7 @@
 @section('title', 'Meldungen')
 @section('subnav') @include('admin._subnav') @endsection
 @section('content')
-<h1 class="mb-4 text-2xl font-bold">Gemeldete Events</h1>
+<h1 class="page-title">Gemeldete Events</h1>
 <div class="mb-6 flex gap-2 text-sm">
     @foreach (['open' => 'Offen ('.$openCount.')', 'resolved' => 'Erledigt', 'dismissed' => 'Abgewiesen', 'all' => 'Alle'] as $k => $l)
         <a href="{{ route('admin.reports.index', ['status' => $k]) }}" class="rounded-full px-3 py-1 {{ $status === $k ? 'bg-brand text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">{{ $l }}</a>

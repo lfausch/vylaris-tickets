@@ -2,10 +2,10 @@
 @section('title', 'Verkauf '.$order->number)
 @section('subnav') @include('organizer._subnav') @endsection
 @section('content')
-<a href="{{ route('organizer.door.show', [$organizer, $event]) }}" class="text-sm text-slate-500 hover:text-brand">← Zurück zur Kasse</a>
+<a href="{{ route('organizer.door.show', [$organizer, $event]) }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand"><x-icon name="arrow-left" :size="15" />Zurück zur Kasse</a>
 <div class="mt-2 mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
-        <h1 class="text-2xl font-bold">{{ $order->number }}</h1>
+        <h1 class="page-title">{{ $order->number }}</h1>
         <p class="text-sm text-slate-500">{{ $order->created_at->format('d.m.Y H:i') }} · {{ \App\Models\Order::methodLabel($order->payment_method) }} · <span class="font-medium">{{ $order->statusLabel() }}</span></p>
     </div>
     <div class="text-2xl font-bold">{{ $order->total() }}</div>
@@ -25,7 +25,7 @@
     <div class="mb-6 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm">Dieser Verkauf wurde storniert.</div>
 @endif
 
-<div class="card divide-y divide-slate-100 p-0">
+<div class="card divide-y divide-slate-100 overflow-hidden p-0">
     @foreach ($order->tickets as $t)
         <div class="flex items-center justify-between px-6 py-3 text-sm {{ $t->status !== 'valid' ? 'text-slate-400 line-through' : '' }}">
             <div><span class="font-medium">{{ $t->ticketType->name }}</span>@if ($t->seat) · {{ $t->seatText(false) }}@endif</div>

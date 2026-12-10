@@ -3,7 +3,7 @@
 @section('subnav') @include('organizer._subnav') @endsection
 @section('content')
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl font-extrabold tracking-tight">Events</h1>
+    <h1 class="page-title">Events</h1>
     <div class="flex gap-2">
         <a href="{{ route('organizer.events.create', $organizer) }}" class="btn btn-ghost">Ohne Assistent</a>
         <a href="{{ route('organizer.wizard', $organizer) }}" class="btn btn-primary"><x-icon name="wand" :size="16" />Neues Event</a>
@@ -17,7 +17,7 @@
         <a href="{{ route('organizer.wizard', $organizer) }}" class="btn btn-primary mt-5">Assistent starten</a>
     </div>
 @else
-    <div class="card divide-y divide-slate-100 p-0">
+    <div class="card divide-y divide-slate-100 overflow-hidden p-0">
         @foreach ($events as $e)
             <a href="{{ route('organizer.events.show', [$organizer, $e]) }}" class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-slate-50">
                 <div class="flex min-w-0 items-center gap-4">

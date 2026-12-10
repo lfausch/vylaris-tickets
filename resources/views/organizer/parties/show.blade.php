@@ -5,7 +5,7 @@
 <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
     <div class="min-w-0">
         <a href="{{ route('organizer.parties.index', $organizer) }}" class="text-xs text-slate-500 hover:text-brand">← Einladungen</a>
-        <h1 class="text-2xl font-extrabold tracking-tight">{{ $party->title }}</h1>
+        <h1 class="page-title">{{ $party->title }}</h1>
         <p class="text-sm text-slate-500">{{ $party->starts_at->translatedFormat('l, d.m.Y, H:i') }} Uhr @if ($party->venue_name) · {{ $party->venue_name }}@endif</p>
     </div>
     <div class="flex flex-wrap gap-2">

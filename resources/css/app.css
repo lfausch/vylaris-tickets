@@ -251,6 +251,30 @@ body {
     .badge-danger { @apply bg-red-100 text-red-700; }
     .badge-brand { color: var(--brand-ui); background-color: color-mix(in oklab, var(--brand-ui) 12%, transparent); }
 
+    /* --- Mengenwahl, nummerierte Schritte, feste Kaufleiste (Shop) --- */
+    .stepper { @apply inline-flex items-center rounded-[10px] border border-slate-200; background-color: var(--surface); }
+    .stepper-btn { @apply flex h-11 w-11 shrink-0 items-center justify-center text-slate-700 transition-colors; }
+    .stepper-btn:disabled { @apply cursor-not-allowed text-slate-300; }
+    .stepper-value {
+        @apply h-11 w-10 border-0 bg-transparent p-0 text-center text-base font-semibold text-slate-900;
+        -moz-appearance: textfield; appearance: textfield;
+    }
+    .stepper-value::-webkit-outer-spin-button, .stepper-value::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .stepper-value:focus { outline: none; }
+    .stepper:focus-within { border-color: var(--brand-ui); }
+    .step-num {
+        @apply inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold;
+        color: var(--on-brand, #fff); background-color: var(--brand);
+    }
+    .fact { @apply flex items-start gap-2.5 text-sm text-slate-600; }
+    .fact svg { @apply mt-0.5 shrink-0 text-slate-400; }
+    .buybar {
+        @apply fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 px-4 pt-3;
+        padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+        background-color: color-mix(in oklab, var(--surface) 92%, transparent);
+        -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    }
+
     .kbd {
         @apply inline-flex min-w-5 items-center justify-center rounded-md border border-slate-200 px-1.5 text-[11px] font-medium text-slate-500;
         background-color: var(--color-slate-50);

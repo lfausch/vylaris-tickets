@@ -2,7 +2,7 @@
 @section('title', $reseller->exists ? 'Reseller bearbeiten' : 'Reseller anlegen')
 @section('subnav') @include('admin._subnav') @endsection
 @section('content')
-<h1 class="mb-6 text-2xl font-bold">{{ $reseller->exists ? 'Reseller bearbeiten' : 'Reseller anlegen' }}</h1>
+<h1 class="page-title mb-6">{{ $reseller->exists ? 'Reseller bearbeiten' : 'Reseller anlegen' }}</h1>
 <form method="POST" action="{{ $reseller->exists ? route('admin.resellers.update', $reseller) : route('admin.resellers.store') }}" class="card max-w-2xl space-y-4">
     @csrf
     @if ($reseller->exists) @method('PUT') @endif

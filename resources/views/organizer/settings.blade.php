@@ -2,7 +2,7 @@
 @section('title', 'Einstellungen')
 @section('subnav') @include('organizer._subnav') @endsection
 @section('content')
-<h1 class="mb-6 text-2xl font-bold">Einstellungen</h1>
+<h1 class="page-title mb-6">Einstellungen</h1>
 <form method="POST" action="{{ route('organizer.settings.update', $organizer) }}" enctype="multipart/form-data" class="max-w-2xl space-y-6">@csrf @method('PUT')
     <div class="card space-y-4">
         <h2 class="font-semibold">Stammdaten</h2>
@@ -91,6 +91,6 @@
             </div>
         </div>
     </div>
-    <button class="btn btn-primary">Speichern</button>
+    <div class="form-actions"><button class="btn btn-primary">Speichern</button></div>
 </form>
 @endsection

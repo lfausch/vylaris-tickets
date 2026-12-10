@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Mein Konto')
 @section('content')
-<h1 class="mb-6 text-2xl font-extrabold tracking-tight">Mein Konto</h1>
+<h1 class="page-title mb-6">Mein Konto</h1>
 <div class="grid max-w-5xl gap-6 lg:grid-cols-2">
     <form method="POST" action="{{ route('account.update') }}" class="card space-y-4">@csrf @method('PUT')
         <h2 class="font-semibold">Profil</h2>

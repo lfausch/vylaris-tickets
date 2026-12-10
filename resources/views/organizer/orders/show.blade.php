@@ -2,15 +2,15 @@
 @section('title', 'Bestellung '.$order->number)
 @section('subnav') @include('organizer._subnav') @endsection
 @section('content')
-<a href="{{ route('organizer.orders.index', [$organizer, $event]) }}" class="text-sm text-slate-500 hover:text-brand">← Bestellungen</a>
+<a href="{{ route('organizer.orders.index', [$organizer, $event]) }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand"><x-icon name="arrow-left" :size="15" />Bestellungen</a>
 <div class="mt-1 mb-6 flex flex-wrap items-start justify-between gap-3">
     <div>
-        <h1 class="text-2xl font-bold">{{ $order->number }}</h1>
+        <h1 class="page-title">{{ $order->number }}</h1>
         <p class="text-sm text-slate-500">{{ $order->created_at->format('d.m.Y H:i') }} · {{ $order->channel === 'door' ? 'Abendkasse' : 'Online' }} · {{ \App\Models\Order::methodLabel($order->payment_method) }}</p>
     </div>
     <div class="text-right"><div class="text-2xl font-bold">{{ $order->total() }}</div><div class="text-sm font-medium">{{ $order->statusLabel() }}</div></div>
 </div>
-@error('order')<div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
+@error('order')<div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
 
 <div class="mb-6 flex flex-wrap gap-2">
     @if ($order->isPending() || $order->status === 'expired')

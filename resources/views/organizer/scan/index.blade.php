@@ -2,9 +2,9 @@
 @section('title', 'Einlass')
 @section('subnav') @include('organizer._subnav') @endsection
 @section('content')
-<h1 class="mb-2 text-2xl font-bold">Einlass</h1>
+<h1 class="page-title">Einlass</h1>
 <p class="mb-6 text-sm text-slate-600">Wähle das Event, bei dem du Tickets kontrollierst.</p>
-<div class="card divide-y divide-slate-100 p-0">
+<div class="card divide-y divide-slate-100 overflow-hidden p-0">
     @forelse ($events as $e)
         <a href="{{ route('organizer.scan.show', [$organizer, $e]) }}" class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 hover:bg-slate-50">
             <div>

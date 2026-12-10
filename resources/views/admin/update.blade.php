@@ -2,8 +2,8 @@
 @section('title', 'Updates')
 @section('subnav') @include('admin._subnav') @endsection
 @section('content')
-<h1 class="mb-6 text-2xl font-bold">Updates</h1>
-@error('update')<div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
+<h1 class="page-title mb-6">Updates</h1>
+@error('update')<div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
 
 <div class="card max-w-2xl space-y-4">
     <div class="flex items-center justify-between">
@@ -12,9 +12,9 @@
     </div>
 
     @if ($error)
-        <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ $error }}</div>
+        <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ $error }}</div>
     @elseif ($latest && $latest['newer'])
-        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">Version <strong>{{ $latest['version'] }}</strong> ist verfügbar.</div>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">Version <strong>{{ $latest['version'] }}</strong> ist verfügbar.</div>
         @if ($latest['notes'])<div class="whitespace-pre-line rounded-lg bg-slate-50 p-4 text-sm text-slate-700">{{ $latest['notes'] }}</div>@endif
         @if ($latest['zip_url'])
             <form method="POST" action="{{ route('admin.update.install') }}" onsubmit="return confirm('Update jetzt installieren? Die Seite ist kurz im Wartungsmodus.')" class="space-y-2">@csrf

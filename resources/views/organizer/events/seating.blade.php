@@ -3,10 +3,10 @@
 @section('subnav') @include('organizer._subnav') @endsection
 @section('content')
 <style>html, body { overscroll-behavior-y: contain; }</style>
-<a href="{{ route('organizer.events.show', [$organizer, $event]) }}" class="text-sm text-slate-500 hover:text-brand">← {{ $event->title }}</a>
+<a href="{{ route('organizer.events.show', [$organizer, $event]) }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand"><x-icon name="arrow-left" :size="15" />{{ $event->title }}</a>
 <h1 class="mb-6 mt-1 text-2xl font-bold">Sitzplan</h1>
-@error('seating_mode')<div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
-@error('section')<div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
+@error('seating_mode')<div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
+@error('section')<div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
 
 <form method="POST" action="{{ route('organizer.seating.mode', [$organizer, $event]) }}" class="card mb-6 flex flex-wrap items-end gap-4">@csrf @method('PUT')
     <div class="min-w-64 flex-1">

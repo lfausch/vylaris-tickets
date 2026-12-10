@@ -2,7 +2,7 @@
 @section('title', 'Bestellungen')
 @section('subnav') @include('organizer._subnav') @endsection
 @section('content')
-<h1 class="mb-6 text-2xl font-extrabold tracking-tight">Bestellungen</h1>
+<h1 class="page-title mb-6">Bestellungen</h1>
 <form method="GET" class="mb-4 flex flex-wrap gap-2">
     <input name="q" value="{{ request('q') }}" class="input !w-64" placeholder="Name, E-Mail, Nummer" aria-label="Suche">
     <select name="event" class="input !w-56" aria-label="Event"><option value="">Alle Events</option>
@@ -13,7 +13,7 @@
     </select>
     <button class="btn btn-ghost">Filtern</button>
 </form>
-<div class="card divide-y divide-slate-100 p-0">
+<div class="card divide-y divide-slate-100 overflow-hidden p-0">
     @forelse ($orders as $o)
         <a href="{{ route('organizer.orders.show', [$organizer, $o->event, $o]) }}" class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-slate-50">
             <div class="min-w-0">

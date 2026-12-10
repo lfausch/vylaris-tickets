@@ -33,7 +33,7 @@
                         <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border {{ $st['done'] ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300 text-transparent' }}" aria-hidden="true"><x-icon name="check" :size="12" /></span>
                         <span class="min-w-0"><span class="block font-medium {{ $st['done'] ? 'text-slate-500 line-through' : '' }}">{{ $st['label'] }}<span class="sr-only">{{ $st['done'] ? ' (erledigt)' : ' (offen)' }}</span></span><span class="hint block">{{ $st['hint'] }}</span></span>
                     </span>
-                    <x-icon name="chevron" :size="16" class="shrink-0 -rotate-90 text-slate-400" />
+                    <x-icon name="chevron" :size="16" class="shrink-0 rotate-90 text-slate-400" />
                 </a>
             </li>
         @endforeach
@@ -96,14 +96,14 @@
 @endif
 @endsection
 @section('content')
-<h1 class="mb-6 text-2xl font-bold">{{ $organizer->name }}</h1>
+<h1 class="page-title mb-6">{{ $organizer->name }}</h1>
 @unless ($organizer->is_active)
-    <div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">Dieser Veranstalter ist gesperrt.</div>
+    <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">Dieser Veranstalter ist gesperrt.</div>
 @endunless
 <div class="grid gap-4 sm:grid-cols-3">
-    <div class="card"><div class="text-sm text-slate-500">Teammitglieder</div><div class="text-3xl font-bold">{{ $memberCount }}</div></div>
-    <div class="card"><div class="text-sm text-slate-500">Währung</div><div class="text-3xl font-bold">{{ $organizer->default_currency }}</div></div>
-    <div class="card"><div class="text-sm text-slate-500">MWST</div><div class="text-3xl font-bold">{{ $organizer->vat_enabled ? $organizer->vat_rate.' %' : 'aus' }}</div></div>
+    <div class="stat"><div class="stat-label">Teammitglieder</div><div class="stat-value">{{ $memberCount }}</div></div>
+    <div class="stat"><div class="stat-label">Währung</div><div class="stat-value">{{ $organizer->default_currency }}</div></div>
+    <div class="stat"><div class="stat-label">MWST</div><div class="stat-value">{{ $organizer->vat_enabled ? $organizer->vat_rate.' %' : 'aus' }}</div></div>
 </div>
 <div class="card mt-6 text-sm text-slate-600">Events, Ticketverkauf, Abendkasse und Einlass folgen in den nächsten Ausbaustufen.</div>
 @endsection

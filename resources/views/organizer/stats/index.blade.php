@@ -12,7 +12,7 @@
 @endphp
 <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
     <div>
-        <h1 class="text-2xl font-extrabold tracking-tight">Statistik</h1>
+        <h1 class="page-title">Statistik</h1>
         <p class="text-sm text-slate-500">{{ $event ? $event->title : 'Alle Events' }} · bezahlte Bestellungen</p>
     </div>
     <form method="GET" class="flex flex-wrap gap-2">
@@ -74,11 +74,11 @@
 </div>
 
 @if ($perEvent->isNotEmpty())
-    <div class="card overflow-x-auto p-0">
+    <div class="table-wrap">
         <div class="border-b border-slate-200 px-5 py-3 font-semibold">Events im Vergleich</div>
-        <table class="w-full text-left text-sm">
+        <table>
             <thead class="text-slate-500"><tr><th class="px-5 py-2">Event</th><th class="px-5 py-2">Verkauft</th><th class="px-5 py-2">Auslastung</th><th class="px-5 py-2">Eingelassen</th><th class="px-5 py-2 text-right">Umsatz</th></tr></thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody>
             @foreach ($perEvent as $r)
                 <tr>
                     <td class="px-5 py-3"><a class="font-medium hover:text-brand" href="{{ route('organizer.stats', [$organizer, 'event' => $r['event']->slug]) }}">{{ $r['event']->title }}</a><div class="text-xs text-slate-500">{{ $r['event']->starts_at->format('d.m.Y') }}</div></td>

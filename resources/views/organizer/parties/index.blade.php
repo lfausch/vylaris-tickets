@@ -3,7 +3,7 @@
 @section('subnav') @include('organizer._subnav') @endsection
 @section('content')
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl font-extrabold tracking-tight">Einladungen</h1>
+    <h1 class="page-title">Einladungen</h1>
     <a href="{{ route('organizer.parties.create', $organizer) }}" class="btn btn-primary"><x-icon name="plus" :size="16" />Neue Einladung</a>
 </div>
 @if ($parties->isEmpty())
@@ -14,7 +14,7 @@
         <a href="{{ route('organizer.parties.create', $organizer) }}" class="btn btn-primary mt-5">Einladung erstellen</a>
     </div>
 @else
-    <div class="card divide-y divide-slate-100 p-0">
+    <div class="card divide-y divide-slate-100 overflow-hidden p-0">
         @foreach ($parties as $p)
             @php($c = $p->counts())
             <a href="{{ route('organizer.parties.show', [$organizer, $p]) }}" class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-slate-50">

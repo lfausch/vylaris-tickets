@@ -2,7 +2,7 @@
 @section('title', 'Kasse öffnen')
 @section('subnav') @include('organizer._subnav') @endsection
 @section('content')
-<a href="{{ route('organizer.door.index', $organizer) }}" class="text-sm text-slate-500 hover:text-brand">← Abendkasse</a>
+<a href="{{ route('organizer.door.index', $organizer) }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand"><x-icon name="arrow-left" :size="15" />Abendkasse</a>
 <h1 class="mt-1 mb-1 text-2xl font-bold">{{ $event->title }}</h1>
 <p class="mb-6 text-sm text-slate-500">{{ $event->starts_at->translatedFormat('l, d.m.Y H:i') }} Uhr</p>
 <form method="POST" action="{{ route('organizer.door.open', [$organizer, $event]) }}" class="card max-w-md space-y-4">@csrf

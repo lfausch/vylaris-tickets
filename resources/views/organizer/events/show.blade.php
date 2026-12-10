@@ -31,8 +31,8 @@
     <input readonly value="{{ route('shop.event', [$organizer, $event]) }}" class="input !w-auto min-w-0 flex-1 !py-2 font-mono text-xs" aria-label="Link zur Eventseite" onfocus="this.select()">
     <button type="button" class="btn btn-ghost !py-2" x-data="{ done: false }" @click="navigator.clipboard?.writeText('{{ route('shop.event', [$organizer, $event]) }}').then(() => { done = true; setTimeout(() => done = false, 1800) })" x-text="done ? 'Kopiert ✓' : 'Link kopieren'">Link kopieren</button>
 </div>
-@if ($event->sales_paused)<div class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Der Online-Verkauf ist pausiert. Besucher sehen einen Hinweis und können nicht bestellen.</div>@endif
-@error('status')<div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
+@if ($event->sales_paused)<div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Der Online-Verkauf ist pausiert. Besucher sehen einen Hinweis und können nicht bestellen.</div>@endif
+@error('status')<div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
 
 <div class="mb-8 flex flex-wrap gap-2">
     @if ($event->status->value === 'published')

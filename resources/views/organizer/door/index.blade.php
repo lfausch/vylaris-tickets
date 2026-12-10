@@ -2,9 +2,9 @@
 @section('title', 'Abendkasse')
 @section('subnav') @include('organizer._subnav') @endsection
 @section('content')
-<h1 class="mb-2 text-2xl font-bold">Abendkasse</h1>
+<h1 class="page-title">Abendkasse</h1>
 <p class="mb-6 text-sm text-slate-600">Wähle das Event, für das du Tickets vor Ort verkaufst.</p>
-<div class="card divide-y divide-slate-100 p-0">
+<div class="card divide-y divide-slate-100 overflow-hidden p-0">
     @forelse ($events as $e)
         <a href="{{ route('organizer.door.show', [$organizer, $e]) }}" class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 hover:bg-slate-50">
             <div>

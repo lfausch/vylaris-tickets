@@ -3,15 +3,21 @@
 @section('content')
 <div class="mb-6">
     <div class="text-sm text-slate-500">Bestellung {{ $order->number }}</div>
-    <h1 class="text-2xl font-bold">{{ $event->title }}</h1>
-    <p class="text-slate-600">{{ $event->starts_at->translatedFormat('l, d. F Y · H:i') }} Uhr @if ($event->type->hasVenue()) · {{ $event->venue_name }}@endif</p>
+    <h1 class="text-2xl font-bold tracking-tight">{{ $event->title }}</h1>
+    <ul class="mt-3 space-y-1.5">
+        <li class="fact"><x-icon name="calendar" :size="17" /><span>{{ $event->starts_at->translatedFormat('l, d. F Y') }}, {{ $event->starts_at->format('H:i') }} Uhr</span></li>
+        @if ($event->type->hasVenue() && $event->venue_name)<li class="fact"><x-icon name="pin" :size="17" /><span>{{ $event->venue_name }}</span></li>@endif
+    </ul>
 </div>
 
 @if ($order->isPaid())
-    <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Bezahlt. Deine Tickets sind bereit.@if ($order->customer_email) Wir haben sie dir auch an {{ $order->customer_email }} geschickt.@endif</div>
+    <div class="mb-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4 text-emerald-900" role="status">
+        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><x-icon name="check" :size="14" /></span>
+        <div><div class="font-semibold">{{ $order->total_cents > 0 ? 'Bezahlt' : 'Bestellt' }}, deine Tickets sind bereit.</div>@if ($order->customer_email)<div class="text-sm">Wir haben sie dir auch an {{ $order->customer_email }} geschickt.</div>@endif</div>
+    </div>
 
     <div class="mb-6 flex flex-wrap gap-3">
-        <a href="{{ route('order.pdf', $order->access_token) }}" class="btn btn-primary" target="_blank">Tickets als PDF</a>
+        <a href="{{ route('order.pdf', $order->access_token) }}" class="btn btn-primary btn-lg" target="_blank"><x-icon name="download" :size="18" />Tickets als PDF</a>
     </div>
 
     @if ($event->type->isOnline() && $event->online_url)
@@ -31,8 +37,8 @@
     @if ($event->type->hasVenue())
         <div class="grid gap-4 sm:grid-cols-2">
             @foreach ($tickets as $ticket)
-                <article class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <header class="px-5 py-4 text-white" style="background: linear-gradient(135deg, {{ $organizer->ticketColor() }}, #0f172a 160%)">
+                <article class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                    <header class="px-5 py-4 text-white" style="background-color: {{ $organizer->ticketColor() }}">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <div class="text-[11px] uppercase tracking-widest opacity-80">{{ $organizer->name }}</div>
@@ -80,7 +86,7 @@
         @endif
     </div>
 @else
-    <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+    <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
         Diese Bestellung ist {{ strtolower($order->statusLabel()) }}.
         <a class="underline" href="{{ route('shop.event', [$organizer, $event]) }}">Zurück zum Event</a>
     </div>

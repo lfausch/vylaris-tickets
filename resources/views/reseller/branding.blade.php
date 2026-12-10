@@ -2,7 +2,7 @@
 @section('title', 'Branding')
 @section('subnav') @include('reseller._subnav') @endsection
 @section('content')
-<h1 class="mb-6 text-2xl font-bold">Branding</h1>
+<h1 class="page-title mb-6">Branding</h1>
 <form method="POST" action="{{ route('reseller.branding.update', $reseller) }}" enctype="multipart/form-data" class="card max-w-2xl space-y-4">@csrf @method('PUT')
     <x-field name="brand_name" label="Anzeigename" :value="$reseller->brand_name" hint="Erscheint statt «Vylaris Tickets» auf deiner Domain." />
     <x-field name="brand_color" label="Markenfarbe" :value="$reseller->brand_color" placeholder="#1867F8" hint="Hex-Wert, z. B. #1867F8." />

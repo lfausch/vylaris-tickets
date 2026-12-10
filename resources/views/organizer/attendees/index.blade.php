@@ -5,7 +5,7 @@
 <a href="{{ route('organizer.events.show', [$organizer, $event]) }}" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand"><x-icon name="arrow-left" :size="14" />{{ $event->title }}</a>
 <div class="mb-6 mt-2 flex flex-wrap items-center justify-between gap-3">
     <div>
-        <h1 class="text-2xl font-extrabold tracking-tight">Teilnehmende</h1>
+        <h1 class="page-title">Teilnehmende</h1>
         <p class="text-sm text-slate-500">{{ $checkedIn }} von {{ $total }} eingelassen</p>
     </div>
     <div class="flex flex-wrap gap-2">
@@ -25,7 +25,7 @@
     <button class="btn btn-ghost">Filtern</button>
 </form>
 
-<div class="card divide-y divide-slate-100 p-0">
+<div class="card divide-y divide-slate-100 overflow-hidden p-0">
     @forelse ($tickets as $t)
         <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
             <div class="min-w-0">

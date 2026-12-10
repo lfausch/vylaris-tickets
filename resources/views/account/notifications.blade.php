@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Benachrichtigungen')
 @section('content')
-<h1 class="mb-1 text-2xl font-extrabold tracking-tight">Benachrichtigungen</h1>
+<h1 class="page-title">Benachrichtigungen</h1>
 <p class="mb-6 text-sm text-slate-500">Push-Meldungen direkt aufs Handy oder in den Browser, auch wenn die App geschlossen ist.</p>
 
 <div class="grid max-w-5xl gap-6 lg:grid-cols-2">

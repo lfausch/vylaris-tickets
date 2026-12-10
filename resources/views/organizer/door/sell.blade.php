@@ -5,7 +5,7 @@
 <style>html, body { overscroll-behavior-y: contain; }</style>
 <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
     <div>
-        <a href="{{ route('organizer.door.index', $organizer) }}" class="text-sm text-slate-500 hover:text-brand">← Abendkasse</a>
+        <a href="{{ route('organizer.door.index', $organizer) }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand"><x-icon name="arrow-left" :size="15" />Abendkasse</a>
         <h1 class="mt-1 text-2xl font-bold">{{ $event->title }}</h1>
         <p class="text-sm text-slate-500">Schicht seit {{ $session->opened_at->format('H:i') }} Uhr · Anfangsbestand {{ \App\Support\Money::format($session->opening_float_cents, $event->currency) }}</p>
     </div>
@@ -17,7 +17,7 @@
 </div>
 
 @if ($errors->has('checkout'))
-    <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $errors->first('checkout') }}</div>
+    <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $errors->first('checkout') }}</div>
 @endif
 
 <div class="grid gap-6 lg:grid-cols-3">

@@ -3,7 +3,7 @@
 @section('title', $event->exists ? 'Event bearbeiten' : 'Event anlegen')
 @section('subnav') @include('organizer._subnav') @endsection
 @section('content')
-<h1 class="mb-6 text-2xl font-bold">{{ $event->exists ? 'Event bearbeiten' : 'Event anlegen' }}</h1>
+<h1 class="page-title mb-6">{{ $event->exists ? 'Event bearbeiten' : 'Event anlegen' }}</h1>
 <form method="POST" action="{{ $event->exists ? route('organizer.events.update', [$organizer, $event]) : route('organizer.events.store', $organizer) }}"
       enctype="multipart/form-data" data-draft="event-{{ $event->exists ? $event->id : 'neu' }}" class="max-w-3xl space-y-6" x-data="{ type: '{{ old('type', $event->type->value) }}' }">
     @csrf
@@ -109,7 +109,7 @@
         </div>
     </div>
 
-    <div class="flex gap-3">
+    <div class="form-actions">
         <button class="btn btn-primary">Speichern</button>
         <a href="{{ $event->exists ? route('organizer.events.show', [$organizer, $event]) : route('organizer.events.index', $organizer) }}" class="btn btn-ghost">Abbrechen</a>
     </div>

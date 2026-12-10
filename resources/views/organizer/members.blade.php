@@ -2,8 +2,8 @@
 @section('title', 'Team')
 @section('subnav') @include('organizer._subnav') @endsection
 @section('content')
-<h1 class="mb-6 text-2xl font-bold">Team</h1>
-@error('role')<div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
+<h1 class="page-title mb-6">Team</h1>
+@error('role')<div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $message }}</div>@enderror
 <div class="card mb-8 divide-y divide-slate-100 p-0">
     @foreach ($members as $m)
         <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-3">
