@@ -24,7 +24,7 @@ use ZipArchive;
  */
 class Updater
 {
-    public const REPOSITORY = 'VylarisGroup/vylaris-tickets';
+    public const REPOSITORY = 'lfausch/vylaris-tickets';
 
     private const ALLOWED_HOSTS = ['api.github.com', 'github.com', 'codeload.github.com'];
 

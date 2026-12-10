@@ -2,7 +2,7 @@
 @section('content')
 <section class="relative mb-12 pt-4 text-center sm:pt-8">
     <span class="chip mb-5">Vorverkauf · Abendkasse · Einlass</span>
-    <h1 class="text-gradient mx-auto max-w-2xl text-4xl font-extrabold tracking-tight sm:text-6xl">{{ $brand['name'] }}</h1>
+    <h1 class="text-gradient mx-auto max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">{{ $brand['name'] }}</h1>
     <p class="mx-auto mt-5 max-w-xl text-base text-slate-600 sm:text-lg">Tickets für Veranstaltungen vor Ort und digital. Sicher bestellen, am Eingang einfach scannen.</p>
     @guest
         @if ($brand['reseller'] ? $brand['reseller']->allow_registration : config('tickets.allow_registration'))
@@ -34,7 +34,7 @@
                 @if ($e->coverUrl())
                     <img src="{{ $e->coverUrl() }}" alt="" loading="lazy" class="h-full w-full object-cover">
                 @else
-                    <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand/30 via-brand/10 to-transparent text-4xl font-extrabold text-brand/60">{{ mb_strtoupper(mb_substr($e->title, 0, 1)) }}</div>
+                    <div class="flex h-full w-full items-center justify-center bg-brand/10 text-4xl font-extrabold text-brand/60">{{ mb_strtoupper(mb_substr($e->title, 0, 1)) }}</div>
                 @endif
                 <div class="date-tile absolute left-3 top-3 !h-14 !w-14 backdrop-blur-md" style="background-color: color-mix(in oklab, var(--surface) 80%, transparent)">
                     <span class="text-[11px] font-semibold uppercase leading-none tracking-wide">{{ $e->starts_at->translatedFormat('M') }}</span>

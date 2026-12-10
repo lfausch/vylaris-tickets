@@ -24,10 +24,8 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
-    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif, 'Apple Color Emoji',
-        'Segoe UI Emoji', 'Noto Color Emoji';
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
-    --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 /* «inline», damit die Marke dort aufgelöst wird, wo sie gesetzt ist (Reseller-Whitelabel). */
@@ -38,44 +36,55 @@
 }
 
 /* ============================================================
-   Farb-Tokens. Dunkel ist Standard; Hell über [data-theme='light'].
-   Die Slate-Skala wird im Dunkelmodus invertiert, so folgen alle
-   bestehenden Klassen (text-slate-700, border-slate-200 …) automatisch.
+   Designsystem
+   - Ruhige, neutrale Flächen; die Markenfarbe setzt nur Akzente.
+   - Hell und Dunkel teilen dieselben Tokens. Im Dunkelmodus wird die
+     Slate-Skala invertiert, damit text-slate-700, border-slate-200 usw.
+     überall automatisch stimmen.
+   - Bedienelemente sind auf Touch-Geräten mindestens 44 px hoch.
+   - Keine Klick-Animationen: Zustände ändern nur Farben.
    ============================================================ */
 :root {
     --brand: #1867f8;
     --brand-ui: var(--brand);
-    --page: #f3f5fb;
+    --on-brand: #fff;
+    --page: #f5f6f8;
     --surface: #ffffff;
     --field: #ffffff;
-    --glow-a: 16%;
-    --glow-b: 10%;
-    --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -10px rgb(15 23 42 / 0.1);
-    --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 18px 40px -14px rgb(15 23 42 / 0.22);
+    --radius-control: 0.625rem;
+    --radius-card: 1rem;
+    --tabbar-h: 3.75rem;
+    --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
+    --shadow-pop: 0 12px 32px -8px rgb(16 24 40 / 0.18), 0 2px 6px rgb(16 24 40 / 0.06);
     color-scheme: light;
 }
 
+/* Lesbare Schrift auf der Markenfarbe: helle Marken bekommen dunklen Text. */
+@supports (color: oklch(from red l c h)) {
+    :root {
+        --on-brand: oklch(from var(--brand) clamp(0, (0.7 - l) * 1000, 1) 0 0);
+    }
+}
+
 :root[data-theme='dark'] {
-    --brand-ui: color-mix(in oklab, var(--brand) 78%, white);
-    --page: #080c19;
-    --surface: #111729;
-    --field: #0b1122;
-    --glow-a: 22%;
-    --glow-b: 14%;
-    --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 10px 30px -12px rgb(0 0 0 / 0.6);
-    --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 22px 48px -16px rgb(0 0 0 / 0.75);
+    --brand-ui: color-mix(in oklab, var(--brand) 76%, white);
+    --page: #0c0e13;
+    --surface: #14171e;
+    --field: #0f1218;
+    --shadow-card: none;
+    --shadow-pop: 0 16px 40px -8px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.05);
     color-scheme: dark;
 
-    --color-slate-50: #151c33;
-    --color-slate-100: #1b2440;
-    --color-slate-200: #27324f;
-    --color-slate-300: #36436a;
-    --color-slate-400: #6f7ca3;
-    --color-slate-500: #8f9bbf;
-    --color-slate-600: #aab4d1;
-    --color-slate-700: #c6cee4;
-    --color-slate-800: #dde3f3;
-    --color-slate-900: #f1f4fc;
+    --color-slate-50: #181b23;
+    --color-slate-100: #1d212b;
+    --color-slate-200: #272c38;
+    --color-slate-300: #363d4d;
+    --color-slate-400: #6c7589;
+    --color-slate-500: #8d95a8;
+    --color-slate-600: #a9b0c0;
+    --color-slate-700: #c4c9d6;
+    --color-slate-800: #dde1ea;
+    --color-slate-900: #f1f3f8;
     --color-slate-950: #ffffff;
 
     --color-red-50: color-mix(in oklab, #ef4444 13%, transparent);
@@ -107,60 +116,69 @@ html {
     text-size-adjust: 100%;
     background-color: var(--page);
     scrollbar-color: var(--color-slate-300) transparent;
+    scroll-padding-top: 5rem;
 }
 
 body {
     color: var(--color-slate-900);
     font-feature-settings: 'cv11', 'ss01';
-    /* 100vh enthält auf Mobilgeräten die ein-/ausblendbare Browserleiste; dvh passt sich an. */
+    line-height: 1.55;
     min-height: 100dvh;
-    /* Notch und Home-Indikator (viewport-fit=cover) */
+    background-color: var(--page);
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
-    padding-bottom: env(safe-area-inset-bottom);
     -webkit-tap-highlight-color: transparent;
 }
 
-/* Weiche Farbflächen im Hintergrund. Eigenes Element statt background-attachment:fixed (ruckelt auf iOS). */
-body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-        radial-gradient(56rem 38rem at 8% -12%, color-mix(in oklab, var(--brand-ui) var(--glow-a), transparent), transparent 62%),
-        radial-gradient(46rem 34rem at 100% -4%, color-mix(in oklab, #8b5cf6 var(--glow-b), transparent), transparent 60%);
+::selection {
+    background: color-mix(in oklab, var(--brand-ui) 30%, transparent);
 }
 
-::selection {
-    background: color-mix(in oklab, var(--brand-ui) 35%, transparent);
+:focus-visible {
+    outline: 2px solid var(--brand-ui);
+    outline-offset: 2px;
 }
 
 /* ============================================================
    Komponenten
    ============================================================ */
 @layer components {
+    /* --- Schaltflächen --- */
     .btn {
-        @apply relative inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold select-none focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/30 disabled:cursor-not-allowed disabled:opacity-60;
-        transition: transform 0.18s var(--ease-out-soft), box-shadow 0.25s var(--ease-out-soft), background-color 0.2s, border-color 0.2s, filter 0.2s;
-    }
-    .btn:active {
-        transform: scale(0.97);
+        @apply relative inline-flex min-h-10 items-center justify-center gap-2 rounded-[10px] border border-transparent px-4 py-2 text-sm font-semibold whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-55;
+        transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
     }
     .btn-primary {
-        color: #fff;
-        background-image: linear-gradient(180deg, color-mix(in oklab, var(--brand-ui) 86%, white), var(--brand-ui));
-        box-shadow: 0 1px 0 rgb(255 255 255 / 0.28) inset, 0 8px 22px -8px color-mix(in oklab, var(--brand-ui) 75%, transparent);
+        color: var(--on-brand);
+        background-color: var(--brand);
     }
-    .btn-ghost {
-        @apply border border-slate-300 text-slate-700;
-        background-color: color-mix(in oklab, var(--surface) 70%, transparent);
+    .btn-ghost,
+    .btn-secondary {
+        @apply border-slate-300 text-slate-800;
+        background-color: var(--surface);
+    }
+    .btn-soft {
+        color: var(--brand-ui);
+        background-color: color-mix(in oklab, var(--brand-ui) 12%, transparent);
     }
     .btn-danger {
-        @apply border border-red-200 text-red-600;
-        background-color: color-mix(in oklab, var(--surface) 70%, transparent);
+        @apply border-red-200 text-red-600;
+        background-color: var(--surface);
     }
+    .btn-danger-solid {
+        color: #fff;
+        background-color: #dc2626;
+    }
+    .btn-sm { @apply min-h-8 rounded-lg px-3 py-1.5 text-xs; }
+    .btn-lg { @apply min-h-12 px-6 py-3 text-base; }
+    .btn-block { @apply w-full; }
+
+    .icon-btn {
+        @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-slate-600;
+        transition: background-color 0.15s, color 0.15s;
+    }
+
+    /* --- Flächen --- */
     .card {
         @apply rounded-2xl border border-slate-200 p-5 sm:p-6;
         background-color: var(--surface);
@@ -168,181 +186,217 @@ body::before {
     }
     .card-link {
         @apply block;
-        transition: transform 0.3s var(--ease-out-soft), box-shadow 0.3s var(--ease-out-soft), border-color 0.25s;
+        transition: border-color 0.15s, background-color 0.15s;
     }
-    .card-link:active {
-        transform: scale(0.985);
-    }
+    .card-flat { @apply rounded-2xl border border-slate-200; background-color: var(--surface); }
+
+    /* --- Formulare --- */
     .input {
-        @apply block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none;
+        @apply block min-h-10 w-full rounded-[10px] border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400;
         background-color: var(--field);
-        transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        transition: border-color 0.15s, box-shadow 0.15s;
     }
     .input:focus {
+        outline: none;
         border-color: var(--brand-ui);
-        box-shadow: 0 0 0 4px color-mix(in oklab, var(--brand-ui) 22%, transparent);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-ui) 25%, transparent);
     }
+    select.input {
+        @apply appearance-none pr-9;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d95a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.7rem center;
+        background-size: 1.1rem;
+    }
+    textarea.input { @apply min-h-24 leading-relaxed; }
     .label {
         @apply mb-1.5 block text-sm font-medium text-slate-700;
     }
-    .nav-link {
-        @apply rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600;
-        transition: background-color 0.2s, color 0.2s;
-    }
-    .nav-link:active {
+    .hint { @apply mt-1.5 text-xs text-slate-500; }
+    .field-error { @apply mt-1.5 text-xs font-medium text-red-600; }
+    .input[aria-invalid='true'], .input:user-invalid { border-color: #ef4444; }
+
+    /* Gruppe aus Optionen (ersetzt lose Chips/Radios) */
+    .segmented {
+        @apply inline-flex rounded-[10px] border border-slate-200 p-0.5;
         background-color: var(--color-slate-100);
     }
-    .icon-btn {
-        @apply inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/30;
-        background-color: color-mix(in oklab, var(--surface) 70%, transparent);
-        transition: background-color 0.2s, color 0.2s, transform 0.18s var(--ease-out-soft);
+    .segmented > * {
+        @apply inline-flex min-h-9 items-center justify-center rounded-lg px-3.5 text-sm font-medium text-slate-600;
+        transition: background-color 0.15s, color 0.15s;
     }
-    .icon-btn:active {
-        transform: scale(0.92);
+    .segmented > [aria-pressed='true'], .segmented > .is-active {
+        color: var(--color-slate-900);
+        background-color: var(--surface);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
     }
+
+    .chip {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600;
+        background-color: var(--surface);
+        transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    }
+    .chip:disabled { @apply cursor-not-allowed opacity-40; }
+    .chip.is-active, .chip[aria-pressed='true'] {
+        color: var(--brand-ui);
+        border-color: color-mix(in oklab, var(--brand-ui) 55%, transparent);
+        background-color: color-mix(in oklab, var(--brand-ui) 10%, transparent);
+    }
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
+    }
+    .badge-neutral { @apply bg-slate-100 text-slate-700; }
+    .badge-success { @apply bg-emerald-100 text-emerald-800; }
+    .badge-warning { @apply bg-amber-100 text-amber-800; }
+    .badge-danger { @apply bg-red-100 text-red-700; }
+    .badge-brand { color: var(--brand-ui); background-color: color-mix(in oklab, var(--brand-ui) 12%, transparent); }
+
+    .kbd {
+        @apply inline-flex min-w-5 items-center justify-center rounded-md border border-slate-200 px-1.5 text-[11px] font-medium text-slate-500;
+        background-color: var(--color-slate-50);
+    }
+
+    /* --- Seitenkopf, Kennzahlen, Leerzustand --- */
+    .page-head { @apply mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-3 sm:mb-8; }
+    .page-title { @apply text-2xl font-bold tracking-tight text-slate-900 sm:text-[1.75rem]; }
+    .page-sub { @apply mt-1 text-sm text-slate-500; }
+    .section-title { @apply mb-3 text-sm font-semibold text-slate-900; }
+    .stat { @apply rounded-2xl border border-slate-200 p-4 sm:p-5; background-color: var(--surface); box-shadow: var(--shadow-card); }
+    .stat-label { @apply text-xs font-medium text-slate-500; }
+    .stat-value { @apply mt-1 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:text-3xl; }
+    .empty { @apply flex flex-col items-center rounded-2xl border border-dashed border-slate-300 px-6 py-12 text-center; }
+    .empty-icon { @apply mb-4 flex h-12 w-12 items-center justify-center rounded-2xl; color: var(--brand-ui); background-color: color-mix(in oklab, var(--brand-ui) 12%, transparent); }
+    .date-tile {
+        @apply flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl;
+        color: var(--brand-ui);
+        background-color: color-mix(in oklab, var(--brand-ui) 11%, transparent);
+    }
+    .row-link { @apply flex items-center gap-4 px-4 py-3.5 sm:px-5; transition: background-color 0.15s; }
+
+    /* Tabellen: auf kleinen Bildschirmen seitlich scrollbar, Kopf bleibt lesbar */
+    .table-wrap { @apply overflow-x-auto rounded-2xl border border-slate-200; background-color: var(--surface); -webkit-overflow-scrolling: touch; }
+    .table-wrap table { @apply w-full min-w-[34rem] text-sm; }
+    .table-wrap th { @apply whitespace-nowrap border-b border-slate-200 px-4 py-3 text-left text-xs font-semibold text-slate-500; background-color: var(--color-slate-50); }
+    .table-wrap td { @apply border-b border-slate-100 px-4 py-3 align-middle; }
+    .table-wrap tr:last-child td { @apply border-b-0; }
+
+    /* --- Rahmen: Kopfleiste, Seitenleiste, Tab-Leiste --- */
     .app-header {
         position: sticky;
         top: 0;
         z-index: 40;
         padding-top: env(safe-area-inset-top);
-        background-color: color-mix(in oklab, var(--surface) 72%, transparent);
-        -webkit-backdrop-filter: saturate(1.6) blur(18px);
-        backdrop-filter: saturate(1.6) blur(18px);
+        background-color: color-mix(in oklab, var(--surface) 88%, transparent);
+        -webkit-backdrop-filter: saturate(1.4) blur(14px);
+        backdrop-filter: saturate(1.4) blur(14px);
     }
     .sidebar {
-        background-color: color-mix(in oklab, var(--surface) 82%, transparent);
-        -webkit-backdrop-filter: saturate(1.6) blur(20px);
-        backdrop-filter: saturate(1.6) blur(20px);
-        border-right: 1px solid color-mix(in oklab, var(--color-slate-200) 70%, transparent);
+        background-color: var(--surface);
+        border-right: 1px solid var(--color-slate-200);
     }
-    .nav-group-label {
-        @apply mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400;
-    }
+    .nav-group-label { @apply mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400; }
     .nav-item {
-        @apply relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-600;
-        transition: background-color 0.2s, color 0.2s, transform 0.15s var(--ease-out-soft);
-    }
-    .nav-item:active {
-        background-color: var(--color-slate-100);
-        transform: scale(0.98);
+        @apply relative flex min-h-10 w-full items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-slate-600;
+        transition: background-color 0.15s, color 0.15s;
     }
     .nav-item.is-active {
-        color: var(--brand-ui);
-        background-color: color-mix(in oklab, var(--brand-ui) 11%, transparent);
+        color: var(--color-slate-900);
+        background-color: var(--color-slate-100);
     }
-    .nav-item.is-active::before {
-        content: '';
-        position: absolute;
-        left: -0.75rem;
-        top: 22%;
-        bottom: 22%;
-        width: 3px;
-        border-radius: 0 3px 3px 0;
-        background: var(--brand-ui);
-    }
-    .profile-trigger {
-        @apply flex w-full items-center gap-3 rounded-2xl border border-transparent px-2 py-2 text-left transition-colors;
-    }
-    .profile-trigger[aria-expanded='true'] {
-        border-color: color-mix(in oklab, var(--brand-ui) 35%, transparent);
-        background-color: color-mix(in oklab, var(--brand-ui) 8%, transparent);
-    }
+    .nav-item.is-active > svg:first-child { color: var(--brand-ui); }
+    .nav-link { @apply rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600; transition: background-color 0.15s, color 0.15s; }
+    .profile-trigger { @apply flex w-full items-center gap-3 rounded-xl border border-transparent px-2 py-2 text-left; transition: background-color 0.15s; }
     .profile-menu {
-        background-color: color-mix(in oklab, var(--surface) 92%, transparent);
-        -webkit-backdrop-filter: saturate(1.6) blur(22px);
-        backdrop-filter: saturate(1.6) blur(22px);
-        border: 1px solid color-mix(in oklab, var(--color-slate-200) 80%, transparent);
-        box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.45), 0 0 0 1px color-mix(in oklab, var(--brand-ui) 6%, transparent);
+        background-color: var(--surface);
+        border: 1px solid var(--color-slate-200);
+        box-shadow: var(--shadow-pop);
         transform-origin: bottom left;
     }
-    .profile-menu .nav-item.is-active::before { display: none; }
     .profile-menu .nav-item { @apply py-2; }
     .avatar {
-        @apply flex shrink-0 items-center justify-center rounded-full font-bold text-white;
-        background: linear-gradient(135deg, var(--brand-ui), color-mix(in oklab, var(--brand-ui) 55%, #7c3aed));
-        box-shadow: 0 4px 14px -4px color-mix(in oklab, var(--brand-ui) 70%, transparent);
+        @apply flex shrink-0 items-center justify-center rounded-full font-semibold;
+        color: var(--on-brand);
+        background-color: var(--brand);
     }
-    .chip {
-        @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600;
-        background-color: color-mix(in oklab, var(--surface) 60%, transparent);
+
+    .tabbar {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 45;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
+        min-height: var(--tabbar-h);
+        background-color: color-mix(in oklab, var(--surface) 92%, transparent);
+        -webkit-backdrop-filter: saturate(1.4) blur(14px);
+        backdrop-filter: saturate(1.4) blur(14px);
+        border-top: 1px solid var(--color-slate-200);
     }
-    .chip:disabled { @apply cursor-not-allowed opacity-40; }
-    @media (pointer: coarse) {
-        .chip { @apply min-h-10 px-3.5 py-2 text-sm; }
+    .tabbar-item {
+        @apply flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-medium text-slate-500;
+        transition: color 0.15s;
     }
-    .date-tile {
-        @apply flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl text-brand;
-        background-color: color-mix(in oklab, var(--brand-ui) 12%, transparent);
-        box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand-ui) 22%, transparent);
+    .tabbar-item.is-active { color: var(--brand-ui); }
+    .tabbar-item.is-active svg { stroke-width: 2.2; }
+
+    /* Aktionsleiste unten in langen Formularen: «Speichern» bleibt immer erreichbar */
+    .form-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 30;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        margin: 1.5rem -1rem 0;
+        padding: 0.75rem 1rem;
+        background-color: color-mix(in oklab, var(--page) 92%, transparent);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--color-slate-200);
     }
-    .text-gradient {
-        background-image: linear-gradient(120deg, var(--color-slate-900) 20%, var(--brand-ui) 90%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
+    @media (min-width: 640px) { .form-actions { margin-left: -1.5rem; margin-right: -1.5rem; padding-left: 1.5rem; padding-right: 1.5rem; } }
+    @media (max-width: 1023px) { .has-tabbar .form-actions { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); } }
+
+    .toast {
+        @apply pointer-events-auto flex items-start gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-800;
+        background-color: var(--surface);
+        box-shadow: var(--shadow-pop);
     }
+
+    .palette-panel {
+        background-color: var(--surface);
+        border: 1px solid var(--color-slate-200);
+        box-shadow: var(--shadow-pop);
+    }
+
+    .text-gradient { color: var(--color-slate-900); }
 }
 
 /* ============================================================
-   Hover nur auf Geräten mit echtem Zeiger.
-   Touch-Geräte (iOS/Android, PWA) bekämen sonst klebende Hover-Zustände
-   und müssten Links doppelt antippen. Tailwinds hover:-Klassen sind bereits so gekapselt.
+   Hover nur auf Geräten mit echtem Zeiger (sonst kleben Hover-Zustände auf Touch).
    ============================================================ */
 @media (hover: hover) and (pointer: fine) {
-    .btn-primary:hover {
-        filter: brightness(1.08) saturate(1.05);
-        transform: translateY(-1px);
-        box-shadow: 0 1px 0 rgb(255 255 255 / 0.3) inset, 0 14px 28px -10px color-mix(in oklab, var(--brand-ui) 85%, transparent);
-    }
-    .btn-ghost:hover {
-        background-color: var(--color-slate-100);
-        border-color: var(--color-slate-400);
-        transform: translateY(-1px);
-    }
-    .btn-danger:hover {
-        background-color: var(--color-red-50);
-        transform: translateY(-1px);
-    }
-    .card-link:hover {
-        transform: translateY(-4px);
-        border-color: color-mix(in oklab, var(--brand-ui) 55%, transparent);
-        box-shadow: var(--shadow-lift), 0 0 0 4px color-mix(in oklab, var(--brand-ui) 10%, transparent);
-    }
-    .nav-item:not(.is-active):hover {
-        background-color: var(--color-slate-100);
-        color: var(--color-slate-900);
-    }
-    .nav-link:hover {
-        background-color: var(--color-slate-100);
-        color: var(--color-slate-900);
-    }
-    .icon-btn:hover {
-        background-color: var(--color-slate-100);
-        color: var(--color-slate-900);
-    }
-    .input:hover:not(:focus) {
-        border-color: var(--color-slate-400);
-    }
+    .btn-primary:hover { background-color: color-mix(in oklab, var(--brand) 88%, black); }
+    .btn-ghost:hover, .btn-secondary:hover { background-color: var(--color-slate-100); border-color: var(--color-slate-400); }
+    .btn-soft:hover { background-color: color-mix(in oklab, var(--brand-ui) 20%, transparent); }
+    .btn-danger:hover { background-color: var(--color-red-50); }
+    .btn-danger-solid:hover { background-color: #b91c1c; }
+    .icon-btn:hover { background-color: var(--color-slate-100); color: var(--color-slate-900); }
+    .card-link:hover { border-color: color-mix(in oklab, var(--brand-ui) 55%, transparent); }
+    .nav-item:not(.is-active):hover, .nav-link:hover, .profile-trigger:hover { background-color: var(--color-slate-100); color: var(--color-slate-900); }
+    .chip:hover:not(:disabled) { border-color: var(--color-slate-400); color: var(--color-slate-900); }
+    .input:hover:not(:focus) { border-color: var(--color-slate-400); }
+    .row-link:hover { background-color: var(--color-slate-50); }
+    .segmented > *:hover:not(.is-active):not([aria-pressed='true']) { color: var(--color-slate-900); }
 }
 
-[x-cloak] {
-    display: none !important;
-}
+[x-cloak] { display: none !important; }
 
-/* Sanftes Einblenden des Inhalts */
-@keyframes rise {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-.rise {
-    animation: rise 0.5s var(--ease-out-soft) both;
-}
+/* Weiches Einblenden des Inhalts (nur Deckkraft, kein Verschieben) */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.rise { animation: fade-in 0.2s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -353,24 +407,38 @@ body::before {
     }
 }
 
-/* --- Web-App (PWA): iOS/Android-Eigenheiten --- */
-/* Kein Doppeltipp-Zoom auf Bedienelementen; schnelleres Tippen */
-a, button, .btn, summary, label, select, [role='button'] {
-    touch-action: manipulation;
-}
+/* --- Web-App (PWA) und Touch --- */
+a, button, .btn, summary, label, select, [role='button'] { touch-action: manipulation; }
 
-/* iOS zoomt in Felder unter 16 px hinein und bleibt danach vergrössert */
 @media (pointer: coarse) {
-    .input, input, select, textarea {
-        font-size: 16px;
-    }
+    .input, input, select, textarea { font-size: 16px; } /* iOS zoomt sonst in Felder hinein */
+    .btn, .input, .nav-item { min-height: 2.75rem; }
+    .btn-sm { min-height: 2.25rem; }
+    .chip { @apply min-h-10 px-3.5 py-2 text-sm; }
+    .icon-btn { @apply h-11 w-11; }
 }
 
-/* Kein Pull-to-Refresh/Gummiband-Effekt in Scanner, Kasse und Editor */
-.no-overscroll, .no-overscroll body {
-    overscroll-behavior-y: contain;
-}
+.no-overscroll, .no-overscroll body { overscroll-behavior-y: contain; }
 
-input[type='checkbox'], input[type='radio'], input[type='range'] {
-    accent-color: var(--brand-ui);
+input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color: var(--brand); }
+input[type='checkbox'], input[type='radio'] { width: 1.1rem; height: 1.1rem; }
+
+/* Hinweise (Toasts): unten über der Tab-Leiste, ab lg oben rechts */
+.toasts {
+    position: fixed;
+    z-index: 60;
+    left: 1rem;
+    right: 1rem;
+    bottom: calc(var(--toast-offset, 0px) + env(safe-area-inset-bottom) + 0.75rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    pointer-events: none;
 }
+.has-tabbar { --toast-offset: var(--tabbar-h); }
+@media (min-width: 1024px) {
+    .toasts { left: auto; right: 1.5rem; top: 1.5rem; bottom: auto; width: 24rem; }
+    .has-tabbar { --toast-offset: 0px; }
+}
+.has-tabbar main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 1.5rem); }
+@media (min-width: 1024px) { .has-tabbar main { padding-bottom: 2.5rem; } }

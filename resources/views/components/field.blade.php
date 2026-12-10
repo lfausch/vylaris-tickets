@@ -3,7 +3,8 @@
     <label for="{{ $name }}" class="label">{{ $label }}</label>
     <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}"
            @if ($type !== 'password') value="{{ old($name, $value) }}" @endif
+           @error($name) aria-invalid="true" aria-describedby="{{ $name }}-error" @enderror
            {{ $attributes->except('class') }} class="input">
-    @if ($hint)<p class="mt-1 text-xs text-slate-500">{{ $hint }}</p>@endif
-    @error($name)<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+    @if ($hint)<p class="hint">{{ $hint }}</p>@endif
+    @error($name)<p id="{{ $name }}-error" class="field-error">{{ $message }}</p>@enderror
 </div>

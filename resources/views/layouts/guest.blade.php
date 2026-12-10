@@ -6,7 +6,7 @@
         @if ($brand['logo'])
             <img src="{{ Storage::disk('public')->url($brand['logo']) }}" alt="" class="h-10 w-auto">
         @else
-            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand text-white shadow-xl shadow-brand/40">T</span>
+            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand text-white">T</span>
         @endif
         {{ $brand['name'] }}
     </a>

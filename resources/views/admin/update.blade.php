@@ -36,5 +36,5 @@
         <div class="border-t border-slate-100 pt-4 text-sm text-slate-600">Letzter Vorgang ({{ \Illuminate\Support\Carbon::parse($status['at'])->format('d.m.Y H:i') }}): {{ $status['message'] }}</div>
     @endif
 </div>
-<p class="mt-4 max-w-2xl text-xs text-slate-500">Updates werden ausschliesslich aus dem offiziellen Repository <code>VylarisGroup/vylaris-tickets</code> bezogen über eine verschlüsselte HTTPS-Verbindung geladen.</p>
+<p class="mt-4 max-w-2xl text-xs text-slate-500">Updates werden ausschliesslich aus dem offiziellen Repository <code>lfausch/vylaris-tickets</code> bezogen über eine verschlüsselte HTTPS-Verbindung geladen.</p>
 @endsection

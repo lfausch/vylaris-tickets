@@ -6,12 +6,14 @@ import scanDisplay from './scan-display';
 import pushSettings from './push';
 import eventWizard from './wizard';
 import eventDates from './event-dates';
+import palette from './palette';
 import { themeToggle } from './theme';
 import { installHint, registerServiceWorker } from './pwa';
 
 window.Alpine = Alpine;
 Alpine.data('shop', cart);
 Alpine.data('eventDates', eventDates);
+Alpine.data('palette', palette);
 Alpine.data('seatEditor', seatEditor);
 Alpine.data('scanner', scanner);
 Alpine.data('scanDisplay', scanDisplay);

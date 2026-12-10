@@ -1,8 +1,8 @@
-// Dunkel ist Standard. Gespeichert wird nur die Wahl (dark | light | system); der Speicher kann blockiert sein.
+// Standard ist die Einstellung des Geräts (system). Gespeichert wird nur die Wahl (dark | light | system); der Speicher kann blockiert sein.
 const KEY = 'vt-theme';
-const COLORS = { dark: '#080c19', light: '#f3f5fb' };
+const COLORS = { dark: '#0c0e13', light: '#f5f6f8' };
 
-const read = () => { try { return localStorage.getItem(KEY) || 'dark'; } catch (e) { return 'dark'; } };
+const read = () => { try { return localStorage.getItem(KEY) || 'system'; } catch (e) { return 'system'; } };
 const write = (v) => { try { localStorage.setItem(KEY, v); } catch (e) { /* ignorieren */ } };
 const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
 
@@ -16,7 +16,7 @@ export function applyTheme(mode) {
 
 export function themeToggle() {
     return {
-        mode: 'dark',
+        mode: 'system',
         init() {
             this.mode = read();
             applyTheme(this.mode);
@@ -25,7 +25,7 @@ export function themeToggle() {
             });
         },
         cycle() {
-            this.mode = { dark: 'light', light: 'system', system: 'dark' }[this.mode] || 'dark';
+            this.mode = { system: 'light', light: 'dark', dark: 'system' }[this.mode] || 'system';
             write(this.mode);
             applyTheme(this.mode);
         },

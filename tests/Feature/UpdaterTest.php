@@ -16,7 +16,7 @@ class UpdaterTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const ZIPBALL = 'https://api.github.com/repos/VylarisGroup/vylaris-tickets/zipball/v9.9.0';
+    private const ZIPBALL = 'https://api.github.com/repos/lfausch/vylaris-tickets/zipball/v9.9.0';
 
     private string $base;
 
@@ -47,7 +47,7 @@ class UpdaterTest extends TestCase
     }
 
     /** Baut eine ZIP wie GitHub sie erzeugt: ein Wurzelordner, Quellcode inkl. public/build, ohne vendor. */
-    private function package(array $extra = [], string $root = 'VylarisGroup-vylaris-tickets-abc1234/'): string
+    private function package(array $extra = [], string $root = 'lfausch-vylaris-tickets-abc1234/'): string
     {
         $path = sys_get_temp_dir().'/vt-pkg-'.bin2hex(random_bytes(4)).'.zip';
         $zip = new ZipArchive;
@@ -69,11 +69,11 @@ class UpdaterTest extends TestCase
     private function fakeRelease(string $zipPath, string $tag = 'v9.9.0', array $override = []): void
     {
         Http::fake([
-            'api.github.com/repos/VylarisGroup/vylaris-tickets/releases/latest' => Http::response(array_merge([
-                'tag_name' => $tag, 'body' => 'Neu: Dinge', 'html_url' => 'https://github.com/VylarisGroup/vylaris-tickets/releases/tag/'.$tag,
-                'zipball_url' => 'https://api.github.com/repos/VylarisGroup/vylaris-tickets/zipball/'.$tag,
+            'api.github.com/repos/lfausch/vylaris-tickets/releases/latest' => Http::response(array_merge([
+                'tag_name' => $tag, 'body' => 'Neu: Dinge', 'html_url' => 'https://github.com/lfausch/vylaris-tickets/releases/tag/'.$tag,
+                'zipball_url' => 'https://api.github.com/repos/lfausch/vylaris-tickets/zipball/'.$tag,
             ], $override)),
-            'api.github.com/repos/VylarisGroup/vylaris-tickets/zipball/*' => Http::response(file_get_contents($zipPath)),
+            'api.github.com/repos/lfausch/vylaris-tickets/zipball/*' => Http::response(file_get_contents($zipPath)),
         ]);
     }
 
@@ -239,7 +239,7 @@ class UpdaterTest extends TestCase
 
     public function test_downloads_from_foreign_hosts_are_refused(): void
     {
-        $this->fakeRelease($this->package(), 'v9.9.0', ['zipball_url' => 'https://evil.example.com/repos/VylarisGroup/vylaris-tickets/zipball/v9.9.0']);
+        $this->fakeRelease($this->package(), 'v9.9.0', ['zipball_url' => 'https://evil.example.com/repos/lfausch/vylaris-tickets/zipball/v9.9.0']);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('nicht zulässig');
@@ -248,7 +248,7 @@ class UpdaterTest extends TestCase
 
     public function test_plain_http_is_refused(): void
     {
-        $this->fakeRelease($this->package(), 'v9.9.0', ['zipball_url' => 'http://api.github.com/repos/VylarisGroup/vylaris-tickets/zipball/v9.9.0']);
+        $this->fakeRelease($this->package(), 'v9.9.0', ['zipball_url' => 'http://api.github.com/repos/lfausch/vylaris-tickets/zipball/v9.9.0']);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('nicht zulässig');
@@ -307,7 +307,7 @@ class UpdaterTest extends TestCase
 
     private function fakeReleaseWithVendor(string $zipPath, string $vendorPath): void
     {
-        $url = 'https://github.com/VylarisGroup/vylaris-tickets/releases/download/v9.9.0/vendor.zip';
+        $url = 'https://github.com/lfausch/vylaris-tickets/releases/download/v9.9.0/vendor.zip';
         $this->fakeRelease($zipPath, 'v9.9.0', ['assets' => [['name' => 'vendor.zip', 'browser_download_url' => $url]]]);
         Http::fake([$url => Http::response(file_get_contents($vendorPath))]);
     }

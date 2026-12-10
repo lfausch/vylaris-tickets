@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="de" data-theme="dark" data-mode="dark" style="--brand: {{ $brand['color'] }}">
+<html lang="de" data-theme="light" data-mode="system" style="--brand: {{ $brand['color'] }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#080c19">
-    <script>(function(){try{var m=localStorage.getItem('vt-theme')||'dark',d=document.documentElement,t=m==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;d.dataset.theme=t;d.dataset.mode=m;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#080c19':'#f3f5fb'}catch(e){}})()</script>
+    <meta name="theme-color" content="#f5f6f8">
+    <script>(function(){try{var m=localStorage.getItem('vt-theme')||'system',d=document.documentElement,t=m==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;d.dataset.theme=t;d.dataset.mode=m;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#0c0e13':'#f5f6f8'}catch(e){}})()</script>
     <meta name="format-detection" content="telephone=no">
     <link rel="manifest" href="{{ route('pwa.manifest', [], false) }}">
     <meta name="mobile-web-app-capable" content="yes">
@@ -17,7 +17,7 @@
     @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen font-sans antialiased">
+<body class="min-h-screen font-sans antialiased @yield('body-class')">
     <div x-data="{ off: !navigator.onLine }" @online.window="off = false" @offline.window="off = true" x-cloak x-show="off" role="alert"
          class="sticky top-0 z-50 bg-[#d97706] px-4 py-2 text-center text-sm font-medium text-white">Keine Internetverbindung. Änderungen werden erst gespeichert, wenn du wieder online bist.</div>
     @yield('body')
