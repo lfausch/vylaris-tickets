@@ -76,6 +76,51 @@ class CheckinService
         return $this->result($event, 'out', 'Ausgang erfasst', null, $ticket, $userId, $pairingId);
     }
 
+    /** Kompakte Liste für den Offline-Betrieb des Scanners: Code => Daten. Nur gültige, bezahlte Tickets. */
+    public function offlineList(Event $event): array
+    {
+        $tickets = Ticket::with(['order', 'ticketType', 'seat.section'])->where('event_id', $event->id)->where('status', 'valid')
+            ->whereHas('order', fn ($q) => $q->where('status', 'paid'))->get();
+
+        $list = [];
+        foreach ($tickets as $t) {
+            $list[$t->code] = [
+                'n' => $t->holder_name ?: $t->order->customer_name,
+                't' => $t->ticketType->name,
+                's' => $t->seatText(false),
+                'o' => $t->order->number,
+                'i' => $t->checked_in_at ? 1 : 0,
+                'x' => $t->checked_out_at ? 1 : 0,
+            ];
+        }
+
+        return ['generated_at' => now()->toIso8601String(), 'tickets' => $list];
+    }
+
+    /**
+     * Spielt offline erfasste Scans nach. Jeder Eintrag wird wie ein normaler Scan geprüft; Widersprüche
+     * (z. B. an einem anderen Eingang schon eingelöst) kommen als «conflicts» zurück.
+     *
+     * @param  array<int,array{code:string,mode?:string,at?:string}>  $items
+     */
+    public function sync(Event $event, array $items, ?int $userId, ?int $pairingId = null): array
+    {
+        $ok = 0;
+        $conflicts = [];
+
+        foreach (array_slice($items, 0, 500) as $item) {
+            $result = $this->checkCode($event, (string) ($item['code'] ?? ''), $userId, $pairingId, ($item['mode'] ?? 'in') === 'out' ? 'out' : 'in');
+
+            if (in_array($result['status'], ['ok', 'out'], true)) {
+                $ok++;
+            } else {
+                $conflicts[] = ['code' => $item['code'] ?? '', 'at' => $item['at'] ?? null, 'title' => $result['title'], 'detail' => $result['detail'], 'name' => $result['ticket']['name'] ?? null];
+            }
+        }
+
+        return ['synced' => $ok + count($conflicts), 'ok' => $ok, 'conflicts' => $conflicts, 'stats' => $this->stats($event)];
+    }
+
     public function state(Ticket $t): string
     {
         if ($t->status !== 'valid' || in_array($t->order->status, ['cancelled', 'expired', 'refunded'], true)) {

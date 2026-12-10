@@ -16,7 +16,7 @@
         </div>
     </div>
 </header>
-<main class="rise mx-auto max-w-4xl px-4 py-8 sm:py-12">
+<main id="main" tabindex="-1" class="rise mx-auto max-w-4xl px-4 py-8 sm:py-12">
     <x-flash />
     @yield('content')
 </main>

@@ -10,6 +10,11 @@ class SystemCheck
 {
     public const HEARTBEAT_KEY = 'tickets.scheduler.heartbeat';
 
+    public const SOURCE_KEY = 'tickets.scheduler.source';
+
+    /** Wird vom Besucher-Notbehelf gesetzt, damit der Herzschlag seine Herkunft kennt. */
+    public static bool $viaVisitors = false;
+
     /** @return array<int,array{label:string,ok:bool,hint:string}> */
     public function all(): array
     {
@@ -19,8 +24,13 @@ class SystemCheck
         };
 
         $beat = Cache::get(self::HEARTBEAT_KEY);
-        $add('Geplante Aufgaben (Cron) laufen', $beat && now()->timestamp - (int) $beat < 300,
+        $add('Geplante Aufgaben laufen', $beat && now()->timestamp - (int) $beat < 300,
             'Reservierungen laufen sonst nicht ab und die Warteliste wird nicht benachrichtigt. Lege bei deinem Hoster (Plesk: «Geplante Aufgaben») jede Minute einen Cron-Job an. Entweder als Befehl: '.$this->cronLine().($this->cronUrl() ? ' – oder als URL-Aufruf («URL abrufen»): '.$this->cronUrl() : ''));
+
+        if ($beat && now()->timestamp - (int) $beat < 300 && Cache::get(self::SOURCE_KEY) === 'visitors') {
+            $add('Echter Cron-Job eingerichtet (empfohlen)', false,
+                'Die geplanten Aufgaben laufen im Moment nur über Seitenaufrufe (Notbehelf). Das funktioniert, ist aber ungenau, wenn lange niemand die Seite öffnet. Richte jede Minute einen Cron-Job ein: '.$this->cronLine());
+        }
 
         $add('E-Mail-Versand eingerichtet', ! in_array(config('mail.default'), ['log', 'array'], true),
             'Tickets und Bestätigungen werden nur ins Log geschrieben. Trage in der Datei .env die SMTP-Zugangsdaten (MAIL_*) ein.');

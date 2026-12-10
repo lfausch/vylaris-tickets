@@ -69,6 +69,8 @@ Webroot ist `public/`. Für Reservierungsablauf und Wartelisten braucht es einen
 
 **Cron ohne Befehlszeile:** Bietet dein Hoster nur «URL abrufen» (Plesk: «Geplante Aufgaben → Aufgabentyp: URL abrufen») oder einen externen Cron-Dienst, rufe jede Minute `https://deine-domain/cron/{TICKETS_CRON_TOKEN}` auf. Der Token wird automatisch in der `.env` angelegt. Der Assistent und der Systemstatus im Admin-Bereich zeigen die fertige Adresse. Ein falscher Token liefert 404.
 
+**Ganz ohne Cron:** Läuft keine geplante Aufgabe, stossen Seitenaufrufe den Scheduler als Notbehelf an (höchstens einmal pro Minute, nach dem Senden der Antwort). Reservierungen, Warteliste und Erinnerungen funktionieren so trotzdem, nur ungenauer, wenn lange niemand die Seite öffnet. Ein echter Cron-Job bleibt empfohlen; der Systemstatus weist darauf hin. Abschalten mit `TICKETS_VISITOR_CRON=false`.
+
 Reseller können weder eigene Domains noch Subdomains registrieren; der Betreiber kann einem Reseller aber unter Administration → Reseller eine eigene Domain zuweisen, die er selbst im Webserver einrichtet.
 
 ### Zahlungs-Webhooks
@@ -99,7 +101,7 @@ Scheitert das Update in der Administration, lässt es sich auf dem Server neu an
 4. Wartungsmodus, Dateien austauschen (`.env`, `storage` und Uploads bleiben unberührt), Migrationen
 5. Bei einem Fehler: Migrationen zurück, Dateien aus der Sicherung wiederherstellen, Wartungsmodus beenden
 
-Die Version einer Installation ist der Release-Tag (z. B. `v1.21.0`). Da die ZIP-Datei keinen Node-Build enthält, liegen die gebauten Assets (`public/build`) im Repository. Der Workflow `.github/workflows/build-assets.yml` baut und committet sie automatisch, sobald sich Frontend-Dateien ändern. Vor dem Veröffentlichen eines Releases sollte dieser Lauf durch sein.
+Die Version einer Installation ist der Release-Tag (z. B. `v1.22.0`). Da die ZIP-Datei keinen Node-Build enthält, liegen die gebauten Assets (`public/build`) im Repository. Der Workflow `.github/workflows/build-assets.yml` baut und committet sie automatisch, sobald sich Frontend-Dateien ändern. Vor dem Veröffentlichen eines Releases sollte dieser Lauf durch sein.
 
 ## Entwicklung
 

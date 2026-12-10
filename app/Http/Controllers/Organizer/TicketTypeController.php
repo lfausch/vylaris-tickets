@@ -26,6 +26,64 @@ class TicketTypeController extends Controller
         return back()->with('status', 'Ticketart wurde gespeichert.');
     }
 
+    /** Legt eine Kopie der Ticketart an (ohne Sitzplan-Zuordnung). */
+    public function duplicate(Organizer $organizer, Event $event, TicketType $ticketType): RedirectResponse
+    {
+        abort_unless($ticketType->event_id === $event->id, 404);
+
+        $copy = $ticketType->replicate(['sold_count', 'created_at', 'updated_at']);
+        $copy->name = mb_substr($ticketType->name, 0, 108).' (Kopie)';
+        $copy->sort = ($event->ticketTypes()->max('sort') ?? 0) + 1;
+        $copy->save();
+
+        return back()->with('status', 'Ticketart wurde dupliziert. Passe Name und Preis der Kopie an.');
+    }
+
+    /** CSV-Import: Name;Preis;Plätze;Max. pro Bestellung;Beschreibung (Kopfzeile optional, Trennzeichen ; , oder Tab). */
+    public function import(Request $request, Organizer $organizer, Event $event): RedirectResponse
+    {
+        $request->validate(['csv' => ['nullable', 'file', 'max:512'], 'lines' => ['nullable', 'string', 'max:20000']]);
+
+        $text = $request->hasFile('csv') ? (string) file_get_contents($request->file('csv')->getRealPath()) : (string) $request->input('lines');
+        $text = preg_replace('/^\xEF\xBB\xBF/', '', $text);
+        $added = 0;
+        $skipped = 0;
+        $sort = $event->ticketTypes()->max('sort') ?? 0;
+
+        foreach (preg_split('/\R/u', $text) as $i => $line) {
+            if (trim($line) === '') {
+                continue;
+            }
+            // Mit «;» oder Tab getrennt, sonst mit «,» (dann ist das Komma kein Dezimaltrennzeichen).
+            $sep = str_contains($line, ';') ? ';' : (str_contains($line, "\t") ? "\t" : ',');
+            $cols = array_map(fn ($c) => trim((string) $c), str_getcsv($line, $sep, '"', ''));
+            $name = $cols[0] ?? '';
+            $cents = Money::toCents($cols[1] ?? '');
+
+            // Kopfzeile und unbrauchbare Zeilen überspringen.
+            if ($name === '' || $cents === null || ($i === 0 && in_array(mb_strtolower($name), ['name', 'ticketart', 'bezeichnung'], true))) {
+                $skipped += ($i === 0 && in_array(mb_strtolower($name), ['name', 'ticketart', 'bezeichnung'], true)) ? 0 : 1;
+
+                continue;
+            }
+
+            $quota = isset($cols[2]) && ctype_digit($cols[2]) && (int) $cols[2] > 0 ? (int) $cols[2] : null;
+            $max = isset($cols[3]) && ctype_digit($cols[3]) && (int) $cols[3] > 0 ? min(100, (int) $cols[3]) : 10;
+
+            $event->ticketTypes()->create([
+                'name' => mb_substr($name, 0, 120), 'price_cents' => min($cents, 10000000), 'quota' => $quota, 'max_per_order' => $max,
+                'description' => isset($cols[4]) && $cols[4] !== '' ? mb_substr($cols[4], 0, 255) : null, 'is_active' => true, 'sort' => ++$sort,
+            ]);
+            $added++;
+        }
+
+        if ($added === 0) {
+            return back()->with('error_status', 'Es wurde nichts importiert. Erwartet wird pro Zeile: Name; Preis; Plätze; Max. pro Bestellung; Beschreibung.');
+        }
+
+        return back()->with('status', $added.' Ticketart'.($added === 1 ? '' : 'en').' importiert.'.($skipped ? " {$skipped} Zeile(n) übersprungen." : ''));
+    }
+
     public function destroy(Organizer $organizer, Event $event, TicketType $ticketType): RedirectResponse
     {
         $ticketType->delete();

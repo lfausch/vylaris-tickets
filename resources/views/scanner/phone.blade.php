@@ -1,8 +1,10 @@
 @extends('layouts.base')
+@section('offline-text', 'Keine Internetverbindung. Scans werden gespeichert und später abgeglichen.')
 @section('title', 'Scanner '.$event->title)
 @section('body')
 <style>html, body { overscroll-behavior-y: contain; }</style>
 <main x-data="scanner(@js($config))" class="mx-auto flex min-h-dvh max-w-xl flex-col gap-3 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))]">
+    @include('scanner._offline')
     <header class="flex items-center justify-between gap-3">
         <div class="min-w-0">
             <div class="text-xs uppercase tracking-wider text-slate-500">Kamera-Scanner</div>

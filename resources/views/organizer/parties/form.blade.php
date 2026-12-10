@@ -5,7 +5,7 @@
 @section('content')
 <h1 class="mb-6 text-2xl font-extrabold tracking-tight">{{ $party->exists ? 'Einladung bearbeiten' : 'Neue Einladung' }}</h1>
 <form method="POST" action="{{ $party->exists ? route('organizer.parties.update', [$organizer, $party]) : route('organizer.parties.store', $organizer) }}" enctype="multipart/form-data"
-      class="max-w-3xl space-y-6" x-data="{ theme: '{{ old('theme', $party->theme) }}', companions: {{ old('allow_companions', $party->allow_companions) ? 'true' : 'false' }} }">
+      data-draft="party-{{ $party->exists ? $party->id : 'neu' }}" class="max-w-3xl space-y-6" x-data="{ theme: '{{ old('theme', $party->theme) }}', companions: {{ old('allow_companions', $party->allow_companions) ? 'true' : 'false' }} }">
     @csrf
     @if ($party->exists) @method('PUT') @endif
 
@@ -59,7 +59,7 @@
             <input type="hidden" name="theme" :value="theme">
             <div class="flex flex-wrap gap-2">
                 @foreach (\App\Models\Party::THEMES as $key => [$label, $c1, $c2])
-                    <button type="button" @click="theme = '{{ $key }}'" :class="theme === '{{ $key }}' ? 'ring-2 ring-brand ring-offset-2' : ''" class="flex items-center gap-2 rounded-full border border-slate-200 py-1.5 pl-1.5 pr-3 text-sm">
+                    <button type="button" @click="theme = '{{ $key }}'" :aria-pressed="theme === '{{ $key }}'" :class="theme === '{{ $key }}' ? 'ring-2 ring-brand ring-offset-2' : ''" class="flex items-center gap-2 rounded-full border border-slate-200 py-1.5 pl-1.5 pr-3 text-sm">
                         <span class="h-6 w-6 rounded-full" style="background:linear-gradient(135deg,{{ $c1 }},{{ $c2 }})"></span>{{ $label }}
                     </button>
                 @endforeach

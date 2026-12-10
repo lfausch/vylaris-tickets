@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\RequireInstallation::class,
         ], append: [
             \App\Http\Middleware\ResolveTenant::class,
+            \App\Http\Middleware\VisitorScheduler::class,
         ]);
 
         // Muss vor der Cookie-Verschlüsselung laufen (die Prioritätenliste sortiert sonst EncryptCookies nach vorn),

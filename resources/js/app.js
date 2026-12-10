@@ -8,6 +8,7 @@ import eventWizard from './wizard';
 import eventDates from './event-dates';
 import palette from './palette';
 import { themeToggle } from './theme';
+import { initUndo, initDrafts } from './qol';
 import { installHint, registerServiceWorker } from './pwa';
 
 window.Alpine = Alpine;
@@ -23,3 +24,5 @@ Alpine.data('themeToggle', themeToggle);
 Alpine.data('eventWizard', eventWizard);
 registerServiceWorker();
 Alpine.start();
+initUndo();
+initDrafts();

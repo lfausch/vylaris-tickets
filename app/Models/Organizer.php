@@ -12,7 +12,7 @@ class Organizer extends Model
     protected $fillable = [
         'reseller_id', 'name', 'slug', 'contact_email', 'street', 'zip', 'city', 'country',
         'vat_number', 'vat_enabled', 'vat_rate', 'default_currency', 'iban', 'payment_settings', 'is_active',
-        'terms_url', 'privacy_url', 'logo_path', 'ticket_color', 'ticket_note', 'reminder_hours', 'report_frequency', 'report_sent_at',
+        'terms_url', 'privacy_url', 'logo_path', 'ticket_color', 'ticket_note', 'reminder_hours', 'report_frequency', 'report_sent_at', 'onboarding_dismissed_at',
     ];
 
     protected $hidden = ['payment_settings'];

@@ -36,14 +36,14 @@
         <div class="flex flex-wrap items-center gap-2">
             <input type="search" x-model="q" placeholder="Name oder E-Mail suchen" aria-label="Gäste suchen" class="input !w-auto min-w-0 flex-1 !py-2 text-sm sm:max-w-xs">
             @foreach (['' => 'Alle', 'yes' => 'Zugesagt', 'maybe' => 'Vielleicht', 'no' => 'Abgesagt', 'open' => 'Offen'] as $k => $l)
-                <button type="button" class="chip" :class="f === '{{ $k }}' ? '!border-brand !bg-brand !text-white' : ''" @click="f = '{{ $k }}'">{{ $l }}</button>
+                <button type="button" class="chip" :aria-pressed="f === '{{ $k }}'" :class="f === '{{ $k }}' ? '!border-brand !bg-brand !text-white' : ''" @click="f = '{{ $k }}'">{{ $l }}</button>
             @endforeach
         </div>
     @endif
     @if ($party->guests->isNotEmpty())
         <div class="divide-y divide-slate-100 rounded-xl border border-slate-200">
             @foreach ($party->guests as $g)
-                <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm" x-show="(f === '' || f === '{{ $g->response ?? 'open' }}') && @js(mb_strtolower($g->name.' '.$g->email)).includes(q.trim().toLowerCase())">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm" data-undo-scope x-show="(f === '' || f === '{{ $g->response ?? 'open' }}') && @js(mb_strtolower($g->name.' '.$g->email)).includes(q.trim().toLowerCase())">
                     <div class="min-w-0">
                         <div class="truncate font-medium">{{ $g->name }}@if ($g->response === 'yes' && $g->companions) <span class="font-normal text-slate-500">+ {{ $g->companions }}</span>@endif</div>
                         <div class="truncate text-xs text-slate-500">{{ $g->email ?: 'Ohne E-Mail (Link teilen)' }}@if ($g->invited_at) · eingeladen {{ $g->invited_at->format('d.m.') }}@endif</div>
@@ -52,6 +52,13 @@
                             @if (! empty(($g->answers ?? [])[$q['id']]))<div class="mt-0.5 text-xs text-slate-600">{{ $q['label'] }}: <strong>{{ $g->answers[$q['id']] }}</strong></div>@endif
                         @endforeach
                         @if ($g->message)<div class="mt-1 text-xs italic text-slate-600">«{{ $g->message }}»</div>@endif
+                        @if ($g->history->isNotEmpty())
+                            <details class="mt-1 text-xs text-slate-500"><summary class="cursor-pointer select-none hover:text-slate-700">Verlauf ({{ $g->history->count() }})</summary>
+                                <ul class="mt-1 space-y-0.5 border-l border-slate-200 pl-3">
+                                    @foreach ($g->history as $h)<li>{{ $h->created_at->format('d.m. H:i') }} · {{ $h->label() }}@if ($h->detail): {{ $h->detail }}@endif</li>@endforeach
+                                </ul>
+                            </details>
+                        @endif
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="rounded-full px-2.5 py-0.5 text-xs font-medium {{ ['yes' => 'bg-emerald-100 text-emerald-800', 'maybe' => 'bg-amber-100 text-amber-800', 'no' => 'bg-red-100 text-red-800'][$g->response] ?? 'bg-slate-100 text-slate-600' }}">{{ $g->responseLabel() }}</span>
@@ -59,13 +66,13 @@
                         @if ($g->email)
                             <form method="POST" action="{{ route('organizer.parties.send', [$organizer, $party]) }}">@csrf<input type="hidden" name="guest" value="{{ $g->id }}"><button class="btn btn-ghost !px-2 !py-1 text-xs" title="Einladung erneut senden">{{ $g->invited_at ? 'Erneut' : 'Senden' }}</button></form>
                         @endif
-                        <form method="POST" action="{{ route('organizer.parties.guests.destroy', [$organizer, $party, $g]) }}" onsubmit="return confirm('Gast entfernen?')">@csrf @method('DELETE')<button class="btn btn-ghost !px-2 !py-1 text-xs" aria-label="Entfernen"><x-icon name="trash" :size="14" /></button></form>
+                        <form method="POST" action="{{ route('organizer.parties.guests.destroy', [$organizer, $party, $g]) }}" data-undo="Gast entfernt">@csrf @method('DELETE')<button class="btn btn-ghost !px-2 !py-1 text-xs" aria-label="Entfernen"><x-icon name="trash" :size="14" /></button></form>
                     </div>
                 </div>
             @endforeach
         </div>
     @endif
-    <form method="POST" action="{{ route('organizer.parties.guests.store', [$organizer, $party]) }}" class="space-y-2">@csrf
+    <form method="POST" action="{{ route('organizer.parties.guests.store', [$organizer, $party]) }}" data-draft="gaeste" class="space-y-2">@csrf
         <label class="label" for="guests">Gäste hinzufügen</label>
         <textarea id="guests" name="guests" rows="4" class="input" placeholder="Eine Person pro Zeile:&#10;Anna Muster; anna@example.ch&#10;Ben Beispiel, ben@example.ch&#10;Cara ohne Mail"></textarea>
         <p class="text-xs text-slate-500">Ohne E-Mail-Adresse teilst du den persönlichen Link selbst (z. B. per Messenger). Du kannst auch eine Liste aus Excel einfügen.</p>
@@ -74,9 +81,22 @@
     </form>
 </div>
 
+@if ($activity->isNotEmpty())
+<div class="card mb-6">
+    <details>
+        <summary class="cursor-pointer select-none font-semibold">Aktivität der Gäste <span class="font-normal text-slate-500">({{ $activity->count() }} letzte)</span></summary>
+        <ul class="mt-3 divide-y divide-slate-100 text-sm">
+            @foreach ($activity as $a)
+                <li class="flex flex-wrap items-baseline justify-between gap-2 py-2"><span><strong class="font-medium">{{ $a->guest?->name ?? 'Gast' }}</strong> · {{ $a->label() }}@if ($a->detail): {{ $a->detail }}@endif</span><span class="text-xs text-slate-500">{{ $a->created_at->format('d.m.Y H:i') }}</span></li>
+            @endforeach
+        </ul>
+    </details>
+</div>
+@endif
+
 <div class="card mb-6 space-y-3" x-data="{ open: {{ $errors->hasAny(['subject', 'body', 'audience']) ? 'true' : 'false' }} }">
     <div class="flex items-center justify-between"><h2 class="font-semibold">Nachricht an Gäste</h2><button type="button" class="btn btn-ghost !py-1.5 text-sm" @click="open = !open" x-text="open ? 'Schliessen' : 'Schreiben'"></button></div>
-    <form method="POST" action="{{ route('organizer.parties.message', [$organizer, $party]) }}" x-show="open" x-cloak class="space-y-3">@csrf
+    <form method="POST" action="{{ route('organizer.parties.message', [$organizer, $party]) }}" x-show="open" x-cloak data-draft="nachricht" class="space-y-3">@csrf
         <div><label class="label" for="audience">Empfänger</label>
             <select id="audience" name="audience" class="input sm:w-72">
                 @foreach (['all' => 'Alle Gäste', 'yes' => 'Nur Zugesagte', 'maybe' => 'Nur «Vielleicht»', 'open' => 'Nur ohne Antwort', 'no' => 'Nur Abgesagte'] as $k => $l)<option value="{{ $k }}" @selected(old('audience', 'all') === $k)>{{ $l }}</option>@endforeach
@@ -93,7 +113,7 @@
     <h2 class="font-semibold">Mitbringliste</h2>
     @forelse ($party->items as $i)
         <div class="flex items-center justify-between gap-2 text-sm"><span>{{ $i->label }} <span class="text-slate-500">· {{ $i->guest?->name ?? 'noch frei' }}</span></span>
-            <form method="POST" action="{{ route('organizer.parties.items.destroy', [$organizer, $party, $i]) }}">@csrf @method('DELETE')<button class="text-xs text-slate-400 hover:text-red-600" aria-label="Entfernen"><x-icon name="x" :size="14" /></button></form></div>
+            <form method="POST" action="{{ route('organizer.parties.items.destroy', [$organizer, $party, $i]) }}" data-undo="Eintrag entfernt">@csrf @method('DELETE')<button class="text-xs text-slate-400 hover:text-red-600" aria-label="Entfernen"><x-icon name="x" :size="14" /></button></form></div>
     @empty
         <p class="text-sm text-slate-500">Noch leer. Trag ein, was gebraucht wird (z. B. «Salat», «Getränke»).</p>
     @endforelse
@@ -111,7 +131,7 @@
     </form>
     @foreach ($party->comments as $c)
         <div class="flex items-start justify-between gap-2 text-sm"><div><span class="font-medium">{{ $c->author }}@if ($c->by_host) <span class="text-xs text-brand">Gastgeber</span>@endif</span> <span class="text-xs text-slate-400">{{ $c->created_at->format('d.m. H:i') }}</span><div class="text-slate-700">{{ $c->body }}</div></div>
-            <form method="POST" action="{{ route('organizer.parties.comments.destroy', [$organizer, $party, $c]) }}">@csrf @method('DELETE')<button class="text-xs text-slate-400 hover:text-red-600" aria-label="Löschen"><x-icon name="trash" :size="14" /></button></form></div>
+            <form method="POST" action="{{ route('organizer.parties.comments.destroy', [$organizer, $party, $c]) }}" data-undo="Kommentar gelöscht">@csrf @method('DELETE')<button class="text-xs text-slate-400 hover:text-red-600" aria-label="Löschen"><x-icon name="trash" :size="14" /></button></form></div>
     @endforeach
 </div>
 @endif

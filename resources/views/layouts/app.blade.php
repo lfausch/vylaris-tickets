@@ -47,7 +47,7 @@
     }
     $tabs = array_slice($tabs, 0, 4);
 @endphp
-<div class="min-h-dvh lg:flex" x-data="{ nav: false }" @keydown.escape.window="nav = false">
+<div class="min-h-dvh lg:flex" x-data="{ nav: false, mobile: false, init() { const m = matchMedia('(max-width: 1023px)'); this.mobile = m.matches; m.addEventListener('change', (e) => { this.mobile = e.matches; if (!e.matches) this.nav = false; }); } }" @keydown.escape.window="nav = false">
     <div x-data="palette" @keydown.escape.window="open = false">
         <div x-show="open" x-cloak class="fixed inset-0 z-[70] flex items-start justify-center bg-black/50 px-4 pt-[12vh]" @click.self="open = false" role="dialog" aria-modal="true" aria-label="Schnellsuche">
             <div class="palette-panel w-full max-w-lg overflow-hidden rounded-2xl" @click.outside="open = false">
@@ -70,7 +70,7 @@
     {{-- Seitenleiste: ab lg fest, sonst von links eingeschoben --}}
     <div x-show="nav" x-cloak x-transition.opacity class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden" @click="nav = false" aria-hidden="true"></div>
     <aside class="sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col -translate-x-full transition-transform duration-200 lg:sticky lg:top-0 lg:z-30 lg:h-dvh lg:w-64 lg:max-w-none lg:translate-x-0 lg:shrink-0"
-           :class="{ '!translate-x-0': nav }" aria-label="Hauptnavigation">
+           :class="{ '!translate-x-0': nav }" :inert="mobile && !nav" aria-label="Seitenleiste">
         <div class="flex items-center justify-between gap-2 px-4 pb-3 pt-[calc(1rem+env(safe-area-inset-top))]">
             <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-3 font-bold tracking-tight">
                 @if ($brand['logo'])
@@ -89,7 +89,7 @@
             </button>
         </div>
 
-        <nav class="flex-1 overflow-y-auto px-3 pb-4 [scrollbar-width:thin]" data-palette>
+        <nav class="flex-1 overflow-y-auto px-3 pb-4 [scrollbar-width:thin]" data-palette aria-label="Hauptmenü">
             @hasSection('subnav')
                 @yield('subnav')
             @else
@@ -184,7 +184,7 @@
             </div>
         </div>
 
-        <main class="rise mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <main id="main" tabindex="-1" class="rise mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
             <x-flash />
             @yield('content')
         </main>

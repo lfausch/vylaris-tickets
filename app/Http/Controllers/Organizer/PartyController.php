@@ -45,9 +45,12 @@ class PartyController extends Controller
 
     public function show(Organizer $organizer, Party $party)
     {
-        $party->load(['guests', 'items.guest', 'comments']);
+        $party->load(['guests.history', 'items.guest', 'comments']);
 
-        return view('organizer.parties.show', ['organizer' => $organizer, 'party' => $party, 'counts' => $party->counts()]);
+        return view('organizer.parties.show', [
+            'organizer' => $organizer, 'party' => $party, 'counts' => $party->counts(),
+            'activity' => \App\Models\PartyGuestEvent::with('guest')->where('party_id', $party->id)->latest('id')->limit(30)->get(),
+        ]);
     }
 
     public function edit(Organizer $organizer, Party $party)
@@ -186,6 +189,7 @@ class PartyController extends Controller
             try {
                 Mail::to($guest->email)->send(new PartyInvitationMail($party, $guest, $reminder));
                 $guest->update($reminder ? ['reminded_at' => now()] : ['invited_at' => now()]);
+                $guest->log($reminder ? 'reminded' : 'invited');
                 $sent++;
             } catch (\Throwable $e) {
                 report($e);

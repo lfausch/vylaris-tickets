@@ -18,8 +18,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen font-sans antialiased @yield('body-class')">
+    <a href="#main" class="skip-link">Zum Inhalt springen</a>
     <div x-data="{ off: !navigator.onLine }" @online.window="off = false" @offline.window="off = true" x-cloak x-show="off" role="alert"
-         class="sticky top-0 z-50 bg-[#d97706] px-4 py-2 text-center text-sm font-medium text-white">Keine Internetverbindung. Änderungen werden erst gespeichert, wenn du wieder online bist.</div>
+         class="sticky top-0 z-50 bg-[#d97706] px-4 py-2 text-center text-sm font-medium text-white">@yield('offline-text', 'Keine Internetverbindung. Änderungen werden erst gespeichert, wenn du wieder online bist.')</div>
     @yield('body')
 </body>
 </html>

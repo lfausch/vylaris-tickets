@@ -50,24 +50,26 @@
 <h2 class="mb-3 text-lg font-semibold">Ticketarten</h2>
 <div class="space-y-3">
     @forelse ($event->ticketTypes as $t)
-        <details class="card p-0" @if ($errors->any() && old('_ticket') == $t->id) open @endif>
+        <details class="card group p-0" data-undo-scope @if ($errors->any() && old('_ticket') == $t->id) open @endif>
             <summary class="flex cursor-pointer flex-wrap items-center justify-between gap-3 px-6 py-4">
                 <div>
                     <span class="font-semibold">{{ $t->name }}</span>
                     @unless ($t->is_active)<span class="ml-2 rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">inaktiv</span>@endunless
                     @if ($t->description)<div class="text-sm text-slate-500">{{ $t->description }}</div>@endif
                 </div>
-                <div class="text-right text-sm"><div class="font-semibold">{{ $t->price() }}</div><div class="text-slate-500">{{ $t->quota ? $t->quota.' Plätze' : 'unbegrenzt' }}</div></div>
+                <div class="flex items-center gap-3"><div class="text-right text-sm"><div class="font-semibold">{{ $t->price() }}</div><div class="text-slate-500">{{ $t->quota ? $t->quota.' Plätze' : 'unbegrenzt' }}</div></div><x-icon name="chevron" :size="16" class="shrink-0 text-slate-400 group-open:rotate-180" /></div>
             </summary>
             <form method="POST" action="{{ route('organizer.tickets.update', [$organizer, $event, $t]) }}" class="space-y-4 border-t border-slate-100 px-6 py-4">@csrf @method('PUT')
                 <input type="hidden" name="_ticket" value="{{ $t->id }}">
                 @include('organizer.events._ticket_fields', ['t' => $t, 'currency' => $event->currency])
                 <div class="flex items-center gap-3">
                     <button class="btn btn-primary">Speichern</button>
-                    <button form="del-{{ $t->id }}" class="btn btn-danger" onclick="return confirm('Ticketart löschen?')">Löschen</button>
+                    <button form="dup-{{ $t->id }}" class="btn btn-ghost" formnovalidate>Duplizieren</button>
+                    <button form="del-{{ $t->id }}" class="btn btn-danger">Löschen</button>
                 </div>
             </form>
-            <form id="del-{{ $t->id }}" method="POST" action="{{ route('organizer.tickets.destroy', [$organizer, $event, $t]) }}">@csrf @method('DELETE')</form>
+            <form id="dup-{{ $t->id }}" method="POST" action="{{ route('organizer.tickets.duplicate', [$organizer, $event, $t]) }}">@csrf</form>
+            <form id="del-{{ $t->id }}" method="POST" data-undo="Ticketart gelöscht" action="{{ route('organizer.tickets.destroy', [$organizer, $event, $t]) }}">@csrf @method('DELETE')</form>
         </details>
     @empty
         <div class="card text-sm text-slate-500">Noch keine Ticketart. Lege unten die erste an (z. B. «Normal» und «Ermässigt»).</div>
@@ -80,6 +82,17 @@
     <button class="btn btn-primary">Hinzufügen</button>
 </form>
 
+<details class="card mt-4 max-w-3xl">
+    <summary class="cursor-pointer select-none font-semibold">Ticketarten aus Liste importieren</summary>
+    <form method="POST" action="{{ route('organizer.tickets.import', [$organizer, $event]) }}" enctype="multipart/form-data" class="mt-4 space-y-3">@csrf
+        <div><label class="label" for="import-lines">Eine Ticketart pro Zeile</label>
+            <textarea id="import-lines" name="lines" rows="4" class="input font-mono text-sm" placeholder="Normal; 25.00; 200; 10; Eintritt Erwachsene&#10;Ermässigt; 15.00; 80; 10&#10;VIP; 60; 20"></textarea>
+            <p class="hint">Spalten: Name; Preis; Plätze; Max. pro Bestellung; Beschreibung. Trennzeichen ; oder Tab, Kopfzeile optional. Excel-Zellen lassen sich direkt einfügen.</p></div>
+        <div><label class="label" for="import-csv">oder CSV-Datei</label><input type="file" id="import-csv" name="csv" accept=".csv,.txt,text/csv,text/plain" class="input"></div>
+        <button class="btn btn-secondary">Importieren</button>
+    </form>
+</details>
+
 <h2 class="mb-3 mt-10 text-lg font-semibold">Sponsoren</h2>
 @error('sponsor_name')<div class="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ $message }}</div>@enderror
 <div class="card max-w-3xl space-y-4">
@@ -87,10 +100,10 @@
     @if ($event->sponsors->isNotEmpty())
         <div class="grid gap-3 sm:grid-cols-3">
             @foreach ($event->sponsors as $sp)
-                <div class="rounded-xl border border-slate-200 p-3 text-center">
+                <div class="rounded-xl border border-slate-200 p-3 text-center" data-undo-scope>
                     <div class="flex h-16 items-center justify-center rounded-lg bg-white p-2"><img src="{{ $sp->logoUrl() }}" alt="{{ $sp->name }}" class="max-h-full max-w-full object-contain"></div>
                     <div class="mt-2 truncate text-sm font-medium">{{ $sp->name }}</div>
-                    <form method="POST" action="{{ route('organizer.sponsors.destroy', [$organizer, $event, $sp]) }}" onsubmit="return confirm('Sponsor entfernen?')">@csrf @method('DELETE')<button class="text-xs text-red-600">Entfernen</button></form>
+                    <form method="POST" action="{{ route('organizer.sponsors.destroy', [$organizer, $event, $sp]) }}" data-undo="Sponsor entfernt">@csrf @method('DELETE')<button class="text-xs text-red-600">Entfernen</button></form>
                 </div>
             @endforeach
         </div>

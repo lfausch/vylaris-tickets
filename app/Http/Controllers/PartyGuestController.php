@@ -16,6 +16,9 @@ class PartyGuestController extends Controller
     {
         $guest = $this->guest($token);
         $party = $guest->party->load(['organizer', 'items.guest', 'comments']);
+        if (! $guest->history()->where('type', 'opened')->exists()) {
+            $guest->log('opened');
+        }
         $answers = $party->guests()->whereNotNull('response')->get();
 
         return view('party.show', [
@@ -71,6 +74,10 @@ class PartyGuestController extends Controller
             'message' => $data['message'] ?? null,
             'responded_at' => now(),
         ]);
+
+        if ($before !== [$guest->response, (int) $guest->companions] || $before[0] === null) {
+            $guest->log('responded', PartyGuest::RESPONSES[$guest->response].($companions ? ' (+'.$companions.')' : ''));
+        }
 
         // Gastgeber nur bei neuer oder geänderter Antwort informieren (nicht bei jedem erneuten Speichern).
         $contact = $party->organizer->contact_email;

@@ -31,8 +31,21 @@ export default function scanner(config) {
         wakeLock: null,
         detector: null,
         wedge: null,
+        // Offline-Betrieb: Ticketliste im Gerät, Scans in einer Warteschlange bis zum Abgleich.
+        online: navigator.onLine,
+        list: null,
+        listAt: null,
+        queue: [],
+        syncing: false,
+        conflicts: [],
+        syncNote: null,
 
         init() {
+            this.loadOffline();
+            window.addEventListener('online', () => { this.online = true; this.sync(); });
+            window.addEventListener('offline', () => { this.online = false; });
+            this.refreshList();
+            setInterval(() => { if (this.queue.length) this.sync(); else this.refreshList(); }, 60000);
             this.listenWedge();
             if ('BarcodeDetector' in window) {
                 try { this.detector = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { this.detector = null; }
@@ -238,12 +251,109 @@ export default function scanner(config) {
             if (this.busy) return;
             this.busy = true;
             try {
+                if (!navigator.onLine && this.list) { this.show(this.offlineCheck(code)); return; }
                 this.show(await this.post(this.urls.check, { code, mode: this.mode }));
             } catch (e) {
-                this.show({ status: 'invalid', title: navigator.onLine ? 'Fehler' : 'Keine Verbindung', detail: navigator.onLine ? e.message : 'Ticket nicht geprüft. Bitte Verbindung prüfen und erneut scannen.' });
+                // Kein Netz (fetch schlägt mit TypeError fehl): mit der gespeicherten Liste weiterarbeiten.
+                if (e instanceof TypeError && this.list) {
+                    this.online = false;
+                    this.show(this.offlineCheck(code));
+                } else {
+                    this.show({ status: 'invalid', title: navigator.onLine ? 'Fehler' : 'Keine Verbindung', detail: navigator.onLine ? e.message : 'Ticket nicht geprüft. Bitte Verbindung prüfen und erneut scannen.' });
+                }
             } finally {
                 this.busy = false;
             }
+        },
+
+        // ---- Offline-Betrieb ----
+        get storeKey() { return 'vt-scan-' + (this.urls.check || ''); },
+
+        loadOffline() {
+            try {
+                const d = JSON.parse(localStorage.getItem(this.storeKey) || 'null');
+                if (d) { this.list = d.list || null; this.listAt = d.listAt || null; this.queue = d.queue || []; }
+            } catch (e) { /* ohne Speicher weiterarbeiten */ }
+        },
+
+        saveOffline() {
+            try { localStorage.setItem(this.storeKey, JSON.stringify({ list: this.list, listAt: this.listAt, queue: this.queue })); } catch (e) { /* Speicher voll oder gesperrt */ }
+        },
+
+        async refreshList() {
+            if (!this.urls.offline || !navigator.onLine || this.queue.length || this.syncing) return;
+            try {
+                const res = await fetch(this.urls.offline, { headers: { Accept: 'application/json' } });
+                if (!res.ok) return;
+                const d = await res.json();
+                this.list = d.tickets;
+                this.listAt = Date.now();
+                this.saveOffline();
+            } catch (e) { /* bleibt bei der letzten Liste */ }
+        },
+
+        extractCode(input) {
+            let c = String(input).trim();
+            if (c.includes('/')) { try { c = new URL(c, location.origin).pathname; } catch (e) { /* roher Text */ } c = c.split('/').filter(Boolean).pop() || c; }
+            return c.toUpperCase();
+        },
+
+        offlineCheck(input) {
+            const code = this.extractCode(input);
+            const t = this.list?.[code];
+            const info = t ? { name: t.n, type: t.t, seat: t.s, order: t.o } : null;
+            const note = 'Offline erfasst, wird beim nächsten Abgleich nachgetragen.';
+            if (!t) return { status: 'invalid', title: 'Unbekannter Code', detail: 'Offline: Dieses Ticket steht nicht in der gespeicherten Liste.', ticket: null };
+
+            if (this.mode === 'out') {
+                if (!t.i) return { status: 'invalid', title: 'Noch nicht eingelassen', detail: 'Dieses Ticket wurde noch nicht eingelöst.', ticket: info };
+                if (t.x) return { status: 'duplicate', title: 'Bereits ausgetreten', detail: 'Ausgang ist schon erfasst.', ticket: info };
+                t.x = 1;
+                this.stats.inside = Math.max(0, this.stats.inside - 1);
+                this.enqueue(code, 'out');
+                return { status: 'out', title: 'Ausgang erfasst', detail: note, ticket: info };
+            }
+
+            if (t.i && !t.x) return { status: 'duplicate', title: 'Bereits eingelöst', detail: 'Dieses Ticket ist bereits im Haus.', ticket: info };
+            const reentry = t.i && t.x;
+            if (!t.i) this.stats.checked_in++;
+            this.stats.inside++;
+            t.i = 1; t.x = 0;
+            this.enqueue(code, 'in');
+            return { status: 'ok', title: reentry ? 'Wiedereintritt' : 'Einlass frei', detail: note, ticket: info };
+        },
+
+        enqueue(code, mode) {
+            this.queue.push({ code, mode, at: new Date().toISOString() });
+            this.saveOffline();
+        },
+
+        async sync() {
+            if (!this.urls.sync || !this.queue.length || this.syncing || !navigator.onLine) return;
+            this.syncing = true;
+            this.syncNote = null;
+            try {
+                while (this.queue.length) {
+                    const batch = this.queue.slice(0, 100);
+                    const d = await this.post(this.urls.sync, { items: batch });
+                    this.queue.splice(0, batch.length);
+                    if (d.conflicts?.length) this.conflicts.push(...d.conflicts);
+                    if (d.stats) this.stats = d.stats;
+                    this.saveOffline();
+                }
+                this.syncNote = 'Alle Offline-Scans sind abgeglichen.';
+                await this.refreshList();
+            } catch (e) {
+                this.syncNote = 'Abgleich nicht möglich, ich versuche es später erneut.';
+            } finally {
+                this.syncing = false;
+            }
+        },
+
+        get listAge() {
+            if (!this.listAt) return null;
+            const m = Math.round((Date.now() - this.listAt) / 60000);
+            return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : 'vor ' + Math.round(m / 60) + ' Std.';
         },
 
         async submitManual() {

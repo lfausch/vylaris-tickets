@@ -34,6 +34,20 @@ class ScanController extends Controller
         return response()->json($checkin->checkCode($event, $data['code'], $request->user()->id, null, $data['mode'] ?? 'in'));
     }
 
+    /** Ticketliste für den Offline-Betrieb des Scanners. */
+    public function offline(Organizer $organizer, Event $event, CheckinService $checkin): JsonResponse
+    {
+        return response()->json($checkin->offlineList($event))->header('Cache-Control', 'no-store');
+    }
+
+    /** Spielt offline erfasste Scans nach. */
+    public function sync(Request $request, Organizer $organizer, Event $event, CheckinService $checkin): JsonResponse
+    {
+        $data = $request->validate(['items' => ['required', 'array', 'max:500'], 'items.*.code' => ['required', 'string', 'max:200'], 'items.*.mode' => ['nullable', 'in:in,out'], 'items.*.at' => ['nullable', 'string', 'max:40']]);
+
+        return response()->json($checkin->sync($event, $data['items'], $request->user()->id));
+    }
+
     /** Manuelle Suche nach Name, Bestellnummer oder Code. */
     public function search(Request $request, Organizer $organizer, Event $event): JsonResponse
     {

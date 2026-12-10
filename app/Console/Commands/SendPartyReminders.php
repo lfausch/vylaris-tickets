@@ -29,6 +29,7 @@ class SendPartyReminders extends Command
                         try {
                             Mail::to($guest->email)->send(new PartyInvitationMail($party, $guest, true));
                             $guest->update(['auto_reminded_at' => now()]);
+                            $guest->log('auto_reminded');
                             $sent++;
                         } catch (\Throwable $e) {
                             report($e);

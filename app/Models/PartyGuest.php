@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class PartyGuest extends Model
@@ -27,6 +28,17 @@ class PartyGuest extends Model
     public function party(): BelongsTo
     {
         return $this->belongsTo(Party::class);
+    }
+
+    public function history(): HasMany
+    {
+        return $this->hasMany(PartyGuestEvent::class)->orderByDesc('id');
+    }
+
+    /** Hält einen Schritt im Verlauf des Gastes fest. */
+    public function log(string $type, ?string $detail = null): void
+    {
+        PartyGuestEvent::create(['party_id' => $this->party_id, 'party_guest_id' => $this->id, 'type' => $type, 'detail' => $detail]);
     }
 
     public function url(): string

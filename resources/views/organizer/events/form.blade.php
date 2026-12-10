@@ -5,7 +5,7 @@
 @section('content')
 <h1 class="mb-6 text-2xl font-bold">{{ $event->exists ? 'Event bearbeiten' : 'Event anlegen' }}</h1>
 <form method="POST" action="{{ $event->exists ? route('organizer.events.update', [$organizer, $event]) : route('organizer.events.store', $organizer) }}"
-      enctype="multipart/form-data" class="max-w-3xl space-y-6" x-data="{ type: '{{ old('type', $event->type->value) }}' }">
+      enctype="multipart/form-data" data-draft="event-{{ $event->exists ? $event->id : 'neu' }}" class="max-w-3xl space-y-6" x-data="{ type: '{{ old('type', $event->type->value) }}' }">
     @csrf
     @if ($event->exists) @method('PUT') @endif
 

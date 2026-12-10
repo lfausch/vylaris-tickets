@@ -423,6 +423,16 @@ a, button, .btn, summary, label, select, [role='button'] { touch-action: manipul
 input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color: var(--brand); }
 input[type='checkbox'], input[type='radio'] { width: 1.1rem; height: 1.1rem; }
 
+/* Sprunglink für Tastatur und Screenreader */
+.skip-link {
+    position: fixed; left: 0.75rem; top: 0.75rem; z-index: 100;
+    transform: translateY(-200%);
+    padding: 0.6rem 1rem; border-radius: 10px;
+    background: var(--brand); color: var(--on-brand, #fff); font-weight: 600; font-size: 0.875rem;
+}
+.skip-link:focus { transform: none; }
+main:focus { outline: none; }
+
 /* Hinweise (Toasts): unten über der Tab-Leiste, ab lg oben rechts */
 .toasts {
     position: fixed;

@@ -10,9 +10,9 @@
         @endif
         {{ $brand['name'] }}
     </a>
-    <div class="card rise w-full max-w-md" style="animation-delay: 80ms">
+    <main id="main" tabindex="-1" class="card rise w-full max-w-md" style="animation-delay: 80ms">
         <x-flash />
         @yield('content')
-    </div>
+    </main>
 </div>
 @endsection

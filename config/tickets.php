@@ -16,6 +16,9 @@ return [
     // Geheimer Teil der Cron-URL (/cron/{token}); wird automatisch erzeugt, wenn leer.
     'cron_token' => env('TICKETS_CRON_TOKEN'),
 
+    // Notbehelf ohne Cron: Seitenaufrufe stossen den Scheduler an, falls kein Cron-Job läuft.
+    'visitor_cron' => (bool) env('TICKETS_VISITOR_CRON', true),
+
     // Web-Push (VAPID). Leer = Schlüssel werden beim ersten Bedarf erzeugt und in storage/app/vapid.json gespeichert.
     'composer' => env('TICKETS_COMPOSER'),
 

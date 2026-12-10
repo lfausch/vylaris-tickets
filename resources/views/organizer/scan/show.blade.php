@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('offline-text', 'Keine Internetverbindung. Scans werden gespeichert und später abgeglichen.')
 @section('title', 'Einlass '.$event->title)
 @section('subnav') @include('organizer._subnav') @endsection
 @section('content')
@@ -9,6 +10,8 @@
         'urls' => [
             'check' => route('organizer.scan.check', [$organizer, $event]),
             'search' => route('organizer.scan.search', [$organizer, $event]),
+            'offline' => route('organizer.scan.offline', [$organizer, $event]),
+            'sync' => route('organizer.scan.sync', [$organizer, $event]),
             'admit' => route('organizer.scan.admit', [$organizer, $event, '__ID__']),
             'undo' => route('organizer.scan.undo', [$organizer, $event, '__ID__']),
         ],
@@ -22,6 +25,7 @@
 </div>
 
 <div x-data="scanner(@js($config))" class="mx-auto max-w-xl space-y-4">
+    @include('scanner._offline')
     <div class="card">
         <div class="mb-2 flex items-end justify-between">
             <div class="text-sm text-slate-500">Eingelassen</div>

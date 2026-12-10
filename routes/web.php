@@ -43,6 +43,8 @@ Route::get('/scanner', [\App\Http\Controllers\Scanner\RemoteScannerController::c
 Route::post('/scanner', [\App\Http\Controllers\Scanner\RemoteScannerController::class, 'join'])->middleware('throttle:8,1')->name('scanner.join');
 Route::get('/s/{token}', [\App\Http\Controllers\Scanner\RemoteScannerController::class, 'show'])->middleware('throttle:60,1')->name('scanner.show');
 Route::post('/s/{token}/pruefen', [\App\Http\Controllers\Scanner\RemoteScannerController::class, 'check'])->middleware('throttle:240,1')->name('scanner.check');
+Route::get('/s/{token}/offline', [\App\Http\Controllers\Scanner\RemoteScannerController::class, 'offline'])->middleware('throttle:20,1')->name('scanner.offline');
+Route::post('/s/{token}/sync', [\App\Http\Controllers\Scanner\RemoteScannerController::class, 'sync'])->middleware('throttle:60,1')->name('scanner.sync');
 Route::post('/s/{token}/ping', [\App\Http\Controllers\Scanner\RemoteScannerController::class, 'ping'])->middleware('throttle:60,1')->name('scanner.ping');
 
 // Öffentlicher Shop
@@ -163,6 +165,8 @@ Route::middleware('auth')->group(function () {
                 Route::get('/', [$scan, 'index'])->name('index');
                 Route::get('/{event:slug}', [$scan, 'show'])->name('show');
                 Route::post('/{event:slug}/pruefen', [$scan, 'check'])->middleware('throttle:240,1')->name('check');
+                Route::get('/{event:slug}/offline', [$scan, 'offline'])->middleware('throttle:20,1')->name('offline');
+                Route::post('/{event:slug}/sync', [$scan, 'sync'])->middleware('throttle:60,1')->name('sync');
                 Route::get('/{event:slug}/suche', [$scan, 'search'])->middleware('throttle:120,1')->name('search');
                 Route::post('/{event:slug}/tickets/{ticket}/einloesen', [$scan, 'admitTicket'])->name('admit');
                 Route::post('/{event:slug}/tickets/{ticket}/zuruecksetzen', [$scan, 'undo'])->name('undo');
@@ -177,6 +181,7 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::middleware('can:manage-organizer,organizer')->group(function () {
+            Route::post('/checkliste-ausblenden', [Organizer\DashboardController::class, 'dismissOnboarding'])->name('onboarding.dismiss');
             Route::get('/einstellungen', [Organizer\SettingsController::class, 'edit'])->name('settings.edit');
             Route::put('/einstellungen', [Organizer\SettingsController::class, 'update'])->name('settings.update');
             Route::get('/assistent', [Organizer\WizardController::class, 'show'])->name('wizard');
@@ -247,6 +252,8 @@ Route::middleware('auth')->group(function () {
 
                 Route::post('/events/{event:slug}/tickets', [Organizer\TicketTypeController::class, 'store'])->name('tickets.store');
                 Route::put('/events/{event:slug}/tickets/{ticketType}', [Organizer\TicketTypeController::class, 'update'])->name('tickets.update');
+                Route::post('/events/{event:slug}/tickets/import', [Organizer\TicketTypeController::class, 'import'])->name('tickets.import');
+                Route::post('/events/{event:slug}/tickets/{ticketType}/duplizieren', [Organizer\TicketTypeController::class, 'duplicate'])->name('tickets.duplicate');
                 Route::delete('/events/{event:slug}/tickets/{ticketType}', [Organizer\TicketTypeController::class, 'destroy'])->name('tickets.destroy');
 
                 $orders = Organizer\OrderController::class;
