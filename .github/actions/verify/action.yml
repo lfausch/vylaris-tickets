@@ -1,0 +1,52 @@
+name: Qualitätsprüfung für Releases
+description: Führt Tests und Prüfungen aus, die vor jedem Release erfolgreich sein müssen. Verändert das Repository nicht.
+
+runs:
+  using: composite
+  steps:
+    - uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite
+        coverage: none
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+
+    - name: Abhängigkeiten installieren
+      shell: bash
+      run: |
+        composer install --prefer-dist --no-interaction --no-progress
+        npm ci
+
+    - name: Composer-Dateien prüfen
+      shell: bash
+      run: composer validate --no-check-publish --no-check-lock
+
+    - name: Tests
+      shell: bash
+      run: |
+        cp .env.example .env
+        php artisan key:generate
+        php artisan test
+
+    - name: Gebaute Assets prüfen
+      shell: bash
+      run: |
+        # Der Updater verteilt die ZIP-Datei des Release-Stands: Sie muss funktionierende, eingecheckte Assets enthalten.
+        [ -f public/build/manifest.json ] || { echo "::error::public/build/manifest.json fehlt. Der Release-Stand enthält keine gebauten Assets."; exit 1; }
+        missing=0
+        while read -r f; do
+            [ -f "public/build/$f" ] || { echo "::error::In public/build fehlt $f (steht im Manifest)."; missing=1; }
+        done < <(jq -r '.. | objects | .file? // empty' public/build/manifest.json)
+        [ "$missing" = 0 ] || exit 1
+
+        # Hinweis (ohne Abbruch): Weichen frisch gebaute Assets vom eingecheckten Stand ab, läuft «Assets bauen» auf canary noch.
+        npm run build >/dev/null 2>&1 || { echo "::error::npm run build ist fehlgeschlagen."; exit 1; }
+        if [ -n "$(git status --porcelain -- public/build)" ]; then
+          echo "::warning::Die eingecheckten Assets entsprechen nicht exakt einem frischen Build. Prüfe, ob der Workflow «Assets bauen» auf canary schon durch ist."
+        fi
+        git checkout -- public/build
+        git clean -fdq public/build

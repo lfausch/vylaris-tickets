@@ -4,7 +4,7 @@ name: Assets bauen
 # und keinen Node-Build auf dem Server, deshalb werden die gebauten Assets (public/build) mit eingecheckt.
 on:
   push:
-    branches: [main]
+    branches: [canary]
     paths:
       - 'resources/js/**'
       - 'resources/css/**'

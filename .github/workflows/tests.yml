@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+      - canary
+      - beta
       - '*.x'
   pull_request:
 
@@ -45,3 +47,13 @@ jobs:
 
       - name: Execute tests
         run: php artisan test
+
+  release-scripts:
+    name: Release-Skripte
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax der Skripte
+        run: for f in .github/scripts/*.sh; do bash -n "$f"; done
+      - name: Logik der Release-Funktionen
+        run: .github/scripts/test-release-lib.sh

@@ -1,0 +1,204 @@
+name: Beta-Bypass (canary direkt auf main)
+
+# AUSNAHMEWEG. Überspringt beta vollständig: Der aktuelle Stand von canary wird direkt als Stable veröffentlicht.
+# Nur nach ausdrücklicher Freigabe verwenden. Details: docs/RELEASES.md
+run-name: Beta-Bypass (canary → main, beta übersprungen)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Zur Bestätigung exakt BETA-BYPASS eintragen (beta wird übersprungen, canary geht direkt produktiv)'
+        required: true
+        default: ''
+        type: string
+      reason:
+        description: 'Begründung für das Überspringen von beta (wird in die Release-Notizen übernommen)'
+        required: true
+        default: ''
+        type: string
+      version:
+        description: 'Version bestätigen (optional). Muss der Datei VERSION auf canary entsprechen, z. B. 1.24.0'
+        required: false
+        default: ''
+        type: string
+      notes:
+        description: 'Zusätzlicher Text für die Release-Notizen (optional)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+  actions: write # nur, um nach dem Release das Vendor-Paket (release-vendor.yml) anzustossen
+
+concurrency:
+  group: release-pipeline
+  cancel-in-progress: false
+
+env:
+  SOURCE_BRANCH: canary
+  TARGET_BRANCH: main
+  GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+  RELEASE_TOKEN_SET: ${{ secrets.RELEASE_TOKEN != '' }}
+
+jobs:
+  bypass:
+    name: canary → main (ohne beta)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Bestätigung prüfen
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          [ "$CONFIRM" = "BETA-BYPASS" ] || { echo "::error::Nicht bestätigt. Trage bei «confirm» exakt BETA-BYPASS ein."; exit 1; }
+          [ -n "$(printf '%s' "$REASON" | tr -d '[:space:]')" ] || { echo "::error::Eine Begründung ist Pflicht."; exit 1; }
+
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ env.GH_TOKEN }}
+
+      - name: Quellstand festhalten
+        id: src
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git ls-remote --exit-code --heads origin "$SOURCE_BRANCH" >/dev/null || { echo "::error::Der Branch $SOURCE_BRANCH existiert nicht."; exit 1; }
+          git ls-remote --exit-code --heads origin "$TARGET_BRANCH" >/dev/null || { echo "::error::Der Zielbranch $TARGET_BRANCH existiert nicht."; exit 1; }
+          git fetch --tags --force origin
+          SHA="$(git rev-parse "origin/$SOURCE_BRANCH")"
+          git cat-file -e "$SHA^{commit}" || { echo "::error::Der Quellcommit $SHA ist nicht verfügbar."; exit 1; }
+          git checkout --detach "$SHA"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Quellcommit: $SHA (beta wird nicht verwendet und nicht verändert)"
+
+      - name: Version prüfen
+        id: ver
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          source .github/scripts/release-lib.sh
+          SHA="${{ steps.src.outputs.sha }}"
+          BASE="$(rl_read_version)"
+          rl_check_input_version "$INPUT_VERSION" "$BASE"
+          TAG="v$BASE"
+
+          if rl_tag_exists_remote "$TAG"; then
+            [ "$(rl_tag_commit_remote "$TAG")" = "$SHA" ] || rl_fail "Der Tag $TAG existiert bereits und zeigt auf einen anderen Commit. Tags werden nie überschrieben. Erhöhe die Version in der Datei VERSION."
+            gh release view "$TAG" --json isDraft,isPrerelease -q 'select(.isDraft==false and .isPrerelease==false)' | grep -q . \
+              || rl_fail "Der Tag $TAG existiert, aber es gibt dazu keinen regulären Release. Das muss von Hand geklärt werden."
+            rl_notice "$TAG ist bereits veröffentlicht. Es wird nichts erneut veröffentlicht."
+            { echo "skip=true"; echo "tag=$TAG"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          LATEST="$(rl_latest_stable_tag)"
+          rl_ver_gt "$BASE" "$LATEST" || rl_fail "Version $BASE ist nicht grösser als die letzte Stable-Version $LATEST."
+
+          REL="$(rl_branch_relation "$TARGET_BRANCH" "$SHA")"
+          [ "$REL" != diverged ] || rl_fail "$TARGET_BRANCH enthält Commits, die nicht in $SOURCE_BRANCH liegen. Es wird nichts überschrieben. Bringe canary zuerst auf den Stand von main."
+
+          {
+            echo "skip=false"
+            echo "base=$BASE"
+            echo "tag=$TAG"
+            echo "name=$(rl_project_name)"
+            echo "prev=$(rl_previous_tag "$SHA" stable)"
+          } >> "$GITHUB_OUTPUT"
+          echo "Beta-Bypass: $TAG"
+
+      - name: Tests und Prüfungen
+        if: steps.ver.outputs.skip != 'true'
+        uses: ./.github/actions/verify
+
+      - name: Release-Notizen erzeugen
+        if: steps.ver.outputs.skip != 'true'
+        env:
+          RN_TYPE: Beta-Bypass
+          RN_NAME: ${{ steps.ver.outputs.name }}
+          RN_VERSION: ${{ steps.ver.outputs.base }}
+          RN_TAG: ${{ steps.ver.outputs.tag }}
+          RN_SHA: ${{ steps.src.outputs.sha }}
+          RN_SOURCE: canary
+          RN_TARGET: main
+          RN_PREV: ${{ steps.ver.outputs.prev }}
+          RN_REPO: ${{ github.repository }}
+          RN_EXTRA: ${{ inputs.notes }}
+          RN_REASON: ${{ inputs.reason }}
+        run: .github/scripts/release-notes.sh > "$RUNNER_TEMP/notes.md"
+
+      - name: Entwurf anlegen
+        if: steps.ver.outputs.skip != 'true'
+        id: draft
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+          TITLE: ${{ steps.ver.outputs.name }} v${{ steps.ver.outputs.base }} (Beta-Bypass)
+          SHA: ${{ steps.src.outputs.sha }}
+        run: |
+          if gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null | grep -q true; then
+            echo "Alter Entwurf von $TAG wird ersetzt."; gh release delete "$TAG" --yes
+          elif gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Zu $TAG existiert bereits ein veröffentlichter Release."; exit 1
+          fi
+          gh release create "$TAG" --draft --latest --target "$SHA" --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"
+          echo "created=true" >> "$GITHUB_OUTPUT"
+
+      - name: main auf den Quellcommit setzen
+        if: steps.ver.outputs.skip != 'true'
+        run: |
+          source .github/scripts/release-lib.sh
+          rl_promote "$TARGET_BRANCH" "${{ steps.src.outputs.sha }}"
+
+      - name: Release veröffentlichen
+        if: steps.ver.outputs.skip != 'true'
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: gh release edit "$TAG" --draft=false --prerelease=false --latest
+
+      - name: Ergebnis von GitHub bestätigen lassen
+        if: steps.ver.outputs.skip != 'true'
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+          SHA: ${{ steps.src.outputs.sha }}
+          REASON_TEXT: ${{ inputs.reason }}
+        run: |
+          source .github/scripts/release-lib.sh
+          info="$(gh release view "$TAG" --json isDraft,isPrerelease,url)"
+          [ "$(jq -r .isDraft <<<"$info")" = false ] || rl_fail "Der Release $TAG ist noch ein Entwurf."
+          [ "$(jq -r .isPrerelease <<<"$info")" = false ] || rl_fail "Der Release $TAG ist fälschlich als Pre-Release markiert."
+          [ "$(rl_tag_commit_remote "$TAG")" = "$SHA" ] || rl_fail "Der Tag $TAG zeigt nicht auf den Quellcommit."
+          [ "$(git ls-remote --heads origin "refs/heads/$TARGET_BRANCH" | cut -f1)" = "$SHA" ] || rl_fail "$TARGET_BRANCH zeigt nicht auf den Quellcommit."
+          {
+            echo "### Beta-Bypass veröffentlicht (beta wurde übersprungen)"
+            echo "- Tag: \`$TAG\`"
+            echo "- Quelle: \`$SOURCE_BRANCH\` → \`$TARGET_BRANCH\` (Commit \`${SHA:0:9}\`)"
+            echo "- Begründung: ${REASON_TEXT}"
+            echo "- Release: $(jq -r .url <<<"$info")"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Vendor-Paket anstossen
+        if: steps.ver.outputs.skip != 'true' && env.RELEASE_TOKEN_SET != 'true'
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          gh workflow run release-vendor.yml --ref "$TARGET_BRANCH" -f tag="$TAG" \
+            || echo "::warning::Das Vendor-Paket konnte nicht angestossen werden. Start von Hand: Workflow «Vendor-Paket» mit dem Tag $TAG."
+
+      - name: Hinweis bei bereits veröffentlichtem Stand
+        if: steps.ver.outputs.skip == 'true'
+        run: |
+          echo "### Kein neuer Release" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`${{ steps.ver.outputs.tag }}\` ist bereits veröffentlicht." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Aufräumen bei Fehler
+        if: failure() && steps.draft.outputs.created == 'true'
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          if [ "$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null)" = true ]; then
+            gh release delete "$TAG" --yes && echo "Der Entwurf für $TAG wurde gelöscht."
+          fi
