@@ -6,6 +6,10 @@ Antworten an den Benutzer erfolgen auf Deutsch. Die Version steht in `VERSION` (
 
 Branches: `canary` (Entwicklung), `beta` (veröffentlichte Betas), `main` (Stable). Releases entstehen ausschliesslich über die manuellen Workflows in `.github/workflows/`. Ein normaler Push löst nie einen Release aus. Vollständige Beschreibung: `docs/RELEASES.md`.
 
+### Arbeitsweise (Anweisung des Benutzers)
+- Entwickelt wird auf `canary`. Nach jeder neuen Änderung oder Funktion: Tests, `VERSION` anheben, auf `canary` pushen, dann einen Beta-Release starten.
+- Kleinstfixes und unfertige Zwischenstände bleiben ohne Beta, bis die Arbeit abgeschlossen ist.
+
 ### Beta
 - Nur starten, wenn die Arbeit abgeschlossen und getestet ist und der Stand auf `canary` liegt. Nicht nach jedem Push oder Kleinfix.
 - Start: `.github/scripts/run-release.sh beta` (oder `gh workflow run beta-release.yml --ref main`).
