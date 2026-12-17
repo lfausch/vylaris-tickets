@@ -20,8 +20,20 @@ class UpdateController extends Controller
             $error = $e->getMessage();
         }
 
+        $current = $updater->currentVersion();
+        $releases = $updater->changelog($request->boolean('refresh'));
+
+        // Ohne Liste (z. B. GitHub-Abfrage fehlgeschlagen) bleibt wenigstens das neueste Release sichtbar.
+        if ($releases === [] && $latest) {
+            $releases = [['version' => $latest['version'], 'tag' => $latest['tag'], 'name' => '', 'notes' => $latest['notes'], 'url' => $latest['url'], 'published_at' => $latest['published_at'] ?? '']];
+        }
+
+        $newer = array_values(array_filter($releases, fn ($r) => version_compare($r['version'], $current, '>')));
+        $older = array_values(array_filter($releases, fn ($r) => ! version_compare($r['version'], $current, '>')));
+
         return view('admin.update', [
-            'current' => $updater->currentVersion(), 'latest' => $latest, 'error' => $error, 'status' => $updater->status(), 'deps' => $updater->dependencyInfo(),
+            'current' => $current, 'latest' => $latest, 'error' => $error, 'status' => $updater->status(), 'deps' => $updater->dependencyInfo(),
+            'newer' => $newer, 'older' => $older,
         ]);
     }
 

@@ -251,6 +251,20 @@ body {
     .badge-danger { @apply bg-red-100 text-red-700; }
     .badge-brand { color: var(--brand-ui); background-color: color-mix(in oklab, var(--brand-ui) 12%, transparent); }
 
+    /* --- Release-Notizen (Markdown aus GitHub-Releases) --- */
+    .release-notes { @apply text-sm leading-relaxed text-slate-700; }
+    .release-notes h1, .release-notes h2, .release-notes h3, .release-notes h4 { @apply mt-4 mb-1.5 text-sm font-semibold text-slate-900; }
+    .release-notes > :first-child { @apply mt-0; }
+    .release-notes p { @apply my-2; }
+    .release-notes ul { @apply my-2 list-disc space-y-1 pl-5; }
+    .release-notes ol { @apply my-2 list-decimal space-y-1 pl-5; }
+    .release-notes a { color: var(--brand-ui); @apply underline underline-offset-2; }
+    .release-notes code { @apply rounded bg-slate-100 px-1 py-0.5 text-xs; }
+    .release-notes blockquote { @apply my-2 border-l-2 border-slate-200 pl-3 text-slate-600; }
+    .release-notes table { @apply my-2 w-full text-xs; }
+    .release-notes th, .release-notes td { @apply border-b border-slate-100 py-1 pr-3 text-left; }
+    .release-notes hr { @apply my-3 border-slate-200; }
+
     /* --- Mengenwahl, nummerierte Schritte, feste Kaufleiste (Shop) --- */
     .stepper { @apply inline-flex items-center rounded-[10px] border border-slate-200; background-color: var(--surface); }
     .stepper-btn { @apply flex h-11 w-11 shrink-0 items-center justify-center text-slate-700 transition-colors; }

@@ -91,12 +91,77 @@ class Updater
                 'tag' => (string) $release['tag_name'],
                 'notes' => (string) ($release['body'] ?? ''),
                 'url' => (string) ($release['html_url'] ?? ''),
+                'published_at' => (string) ($release['published_at'] ?? ''),
                 'zip_url' => $zip,
                 'vendor_url' => $vendor,
             ];
         });
 
         return $this->withNewer($release);
+    }
+
+    /**
+     * Die zuletzt veröffentlichten regulären Releases (ohne Entwürfe und Betas), neueste zuerst, für die Änderungsliste.
+     * Ein Fehler beim Abruf macht die Update-Seite nicht unbrauchbar: dann ist die Liste einfach leer.
+     *
+     * @return list<array{version:string,tag:string,name:string,notes:string,url:string,published_at:string}>
+     */
+    public function changelog(bool $fresh = false, int $limit = 15): array
+    {
+        if ($fresh) {
+            Cache::forget('tickets.update.changelog');
+        }
+
+        $cached = Cache::get('tickets.update.changelog');
+        if (is_array($cached)) {
+            return array_slice($cached, 0, $limit);
+        }
+
+        try {
+            $response = Http::acceptJson()->withHeaders(['User-Agent' => 'vylaris-tickets-updater'])->timeout(15)
+                ->get('https://api.github.com/repos/'.self::REPOSITORY.'/releases', ['per_page' => 30]);
+        } catch (\Throwable) {
+            return [];
+        }
+
+        if (! $response->ok() || ! is_array($response->json())) {
+            return [];
+        }
+
+        $list = [];
+        foreach ($response->json() as $release) {
+            $version = ltrim((string) ($release['tag_name'] ?? ''), 'vV');
+            if (! is_array($release) || ! empty($release['draft']) || ! empty($release['prerelease']) || ! preg_match('/^\d+\.\d+\.\d+$/', $version)) {
+                continue;
+            }
+            $list[] = [
+                'version' => $version,
+                'tag' => (string) $release['tag_name'],
+                'name' => (string) ($release['name'] ?? ''),
+                'notes' => (string) ($release['body'] ?? ''),
+                'url' => (string) ($release['html_url'] ?? ''),
+                'published_at' => (string) ($release['published_at'] ?? ''),
+            ];
+        }
+        usort($list, fn ($a, $b) => version_compare($b['version'], $a['version']));
+
+        Cache::put('tickets.update.changelog', $list, 3600);
+
+        return array_slice($list, 0, $limit);
+    }
+
+    /**
+     * Wandelt Release-Notizen (Markdown) in sicheres HTML um. Rohes HTML wird entfernt, unsichere Links werden verworfen.
+     * Die erste Überschrift wiederholt nur den Release-Titel und entfällt.
+     */
+    public static function renderNotes(string $notes): string
+    {
+        $notes = preg_replace('/\A\s*#{1,3}[^\n]*\n/u', '', str_replace("\r\n", "\n", trim($notes))) ?? $notes;
+        if (trim($notes) === '') {
+            return '';
+        }
+
+        return (string) \Illuminate\Support\Str::markdown($notes, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
     }
 
     /** Gibt die gecachte Prüfung zurück, ohne das Netzwerk zu verwenden (z. B. für Hinweise im Dashboard). */
@@ -182,6 +247,7 @@ class Updater
             $this->artisan('up');
             $down = false;
             Cache::forget('tickets.update.latest');
+            Cache::forget('tickets.update.changelog');
             $this->write('Erfolgreich auf Version '.$version.' aktualisiert.', $version, 'ok');
         } catch (\Throwable $e) {
             Log::error('Update fehlgeschlagen', ['version' => $version, 'error' => $e->getMessage()]);

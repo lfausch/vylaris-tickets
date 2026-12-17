@@ -282,6 +282,36 @@ class UpdaterTest extends TestCase
         Http::assertSent(fn ($r) => str_contains($r->url(), '/zipball/') && $r->hasHeader('User-Agent'));
     }
 
+    public function test_update_page_shows_changelog_of_newer_and_older_releases(): void
+    {
+        $this->fakeRelease($this->package());
+        $base = 'https://github.com/lfausch/vylaris-tickets/releases/tag/';
+        Http::fake(['api.github.com/repos/lfausch/vylaris-tickets/releases?*' => Http::response([
+            ['tag_name' => 'v9.9.0', 'name' => 'Demo v9.9.0', 'draft' => false, 'prerelease' => false, 'published_at' => '2026-12-10T10:00:00Z', 'html_url' => $base.'v9.9.0',
+                'body' => "## Demo v9.9.0\n\n### Features\n- Neue Funktion XYZ\n\n<script>alert(1)</script>\n[Böse](javascript:alert(1))"],
+            ['tag_name' => 'v9.9.1-beta.1', 'draft' => false, 'prerelease' => true, 'published_at' => '2026-12-11T10:00:00Z', 'html_url' => $base.'x', 'body' => 'Nur Beta'],
+            ['tag_name' => 'v9.8.0', 'draft' => true, 'prerelease' => false, 'published_at' => null, 'html_url' => $base.'y', 'body' => 'Nur Entwurf'],
+            ['tag_name' => 'v0.0.1', 'draft' => false, 'prerelease' => false, 'published_at' => '2026-01-01T10:00:00Z', 'html_url' => $base.'v0.0.1', 'body' => 'Alt'],
+        ]),
+        ]);
+        Cache::flush();
+
+        $res = $this->actingAs(User::factory()->create(['is_platform_admin' => true]))->get(route('admin.update', ['refresh' => 1]));
+
+        $res->assertOk()->assertSee('Neu seit deiner Version')->assertSee('Neue Funktion XYZ')->assertSee('Update verfügbar')
+            ->assertDontSee('Nur Beta')->assertDontSee('Nur Entwurf')->assertDontSee('alert(1)', false);
+    }
+
+    public function test_update_page_still_works_when_the_changelog_cannot_be_loaded(): void
+    {
+        $this->fakeRelease($this->package());
+        Http::fake(['api.github.com/repos/lfausch/vylaris-tickets/releases?*' => Http::response('x', 500)]);
+        Cache::flush();
+
+        $this->actingAs(User::factory()->create(['is_platform_admin' => true]))->get(route('admin.update', ['refresh' => 1]))
+            ->assertOk()->assertSee('Neu: Dinge');
+    }
+
     public function test_only_platform_admins_reach_the_update_page(): void
     {
         $this->fakeRelease($this->package());
