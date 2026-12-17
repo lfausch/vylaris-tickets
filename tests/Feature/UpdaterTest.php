@@ -312,6 +312,90 @@ class UpdaterTest extends TestCase
             ->assertOk()->assertSee('Neu: Dinge');
     }
 
+    private function fakeReleaseList(): void
+    {
+        $zip = fn ($t) => 'https://api.github.com/repos/lfausch/vylaris-tickets/zipball/'.$t;
+        Http::fake([
+            'api.github.com/repos/lfausch/vylaris-tickets/releases?*' => Http::response([
+                ['tag_name' => 'v9.9.1-beta.2', 'draft' => false, 'prerelease' => true, 'body' => 'Beta zwei', 'html_url' => 'https://github.com/lfausch/vylaris-tickets/releases/tag/v9.9.1-beta.2', 'zipball_url' => $zip('v9.9.1-beta.2'), 'published_at' => '2026-12-12T10:00:00Z'],
+                ['tag_name' => 'v9.9.1-beta.10', 'draft' => false, 'prerelease' => true, 'body' => 'Beta zehn', 'html_url' => 'https://github.com/lfausch/vylaris-tickets/releases/tag/v9.9.1-beta.10', 'zipball_url' => $zip('v9.9.1-beta.10'), 'published_at' => '2026-12-13T10:00:00Z'],
+                ['tag_name' => 'v9.9.0', 'draft' => false, 'prerelease' => false, 'body' => 'Stabil', 'html_url' => 'https://github.com/lfausch/vylaris-tickets/releases/tag/v9.9.0', 'zipball_url' => $zip('v9.9.0'), 'published_at' => '2026-12-10T10:00:00Z'],
+                ['tag_name' => 'v9.9.2-beta.1', 'draft' => true, 'prerelease' => true, 'body' => 'Entwurf', 'html_url' => 'x', 'zipball_url' => $zip('v9.9.2-beta.1')],
+            ]),
+        ]);
+    }
+
+    public function test_default_channel_is_stable_and_ignores_betas(): void
+    {
+        $this->fakeRelease($this->package());
+        $this->fakeReleaseList();
+        $updater = $this->updater();
+
+        $this->assertSame('stable', $updater->channel());
+        $this->assertSame('9.9.0', $updater->latest(true)['version']);
+        $this->assertSame(['9.9.0'], array_column($updater->changelog(true), 'version'));
+    }
+
+    public function test_beta_channel_offers_the_highest_version_including_prereleases(): void
+    {
+        $this->fakeRelease($this->package());
+        $this->fakeReleaseList();
+        $updater = $this->updater();
+        $updater->setChannel('beta');
+
+        $latest = $updater->latest(true);
+        $this->assertSame('9.9.1-beta.10', $latest['version']);
+        $this->assertTrue($latest['prerelease']);
+        $this->assertTrue($latest['newer']);
+        $this->assertSame(['9.9.1-beta.10', '9.9.1-beta.2', '9.9.0'], array_column($updater->changelog(true), 'version'));
+
+        $updater->setChannel('stable');
+        $this->assertSame('9.9.0', $updater->latest()['version']);
+    }
+
+    public function test_unknown_channel_is_rejected_and_broken_file_falls_back_to_stable(): void
+    {
+        $updater = $this->updater();
+        $this->expectException(RuntimeException::class);
+        try {
+            $updater->setChannel('nightly');
+        } finally {
+            file_put_contents($this->base.'/storage/app/update-channel.json', '{kaputt');
+            $this->assertSame('stable', $this->updater()->channel());
+        }
+    }
+
+    public function test_beta_can_be_installed_and_stable_follows_as_update(): void
+    {
+        $this->fakeRelease($this->package(), 'v9.9.1-beta.2');
+        $updater = $this->updater();
+        $updater->setChannel('beta');
+        Http::fake(['api.github.com/repos/lfausch/vylaris-tickets/releases?*' => Http::response([
+            ['tag_name' => 'v9.9.1-beta.2', 'draft' => false, 'prerelease' => true, 'body' => '', 'html_url' => 'x', 'zipball_url' => 'https://api.github.com/repos/lfausch/vylaris-tickets/zipball/v9.9.1-beta.2'],
+        ])]);
+
+        $updater->install($updater->latest(true));
+
+        $this->assertSame('9.9.1-beta.2', $updater->currentVersion());
+        $this->assertTrue(version_compare('9.9.1', $updater->currentVersion(), '>'));
+        $this->assertFalse(version_compare('9.9.0', $updater->currentVersion(), '>'));
+    }
+
+    public function test_admin_can_switch_the_channel_on_the_update_page(): void
+    {
+        $this->fakeRelease($this->package());
+        $this->fakeReleaseList();
+        Cache::flush();
+        $this->app->instance(Updater::class, $this->updater());
+        $admin = User::factory()->create(['is_platform_admin' => true]);
+
+        $this->actingAs(User::factory()->create())->put(route('admin.update.channel'), ['channel' => 'beta'])->assertForbidden();
+        $this->actingAs($admin)->put(route('admin.update.channel'), ['channel' => 'nightly'])->assertSessionHasErrors('channel');
+
+        $this->actingAs($admin)->put(route('admin.update.channel'), ['channel' => 'beta'])->assertRedirect();
+        $this->actingAs($admin)->get(route('admin.update'))->assertOk()->assertSee('Update-Kanal')->assertSee('9.9.1-beta.10')->assertSee('Beta-Version');
+    }
+
     public function test_only_platform_admins_reach_the_update_page(): void
     {
         $this->fakeRelease($this->package());

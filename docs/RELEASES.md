@@ -52,7 +52,12 @@ Das Projekt nutzt SemVer (`MAJOR.MINOR.PATCH`) mit Tags `vX.Y.Z`. Die Datei `VER
 - Stable: `vX.Y.Z`. Möglich nur, wenn die Spitze von `beta` einen Tag `vX.Y.Z-beta.N` trägt und `VERSION` X.Y.Z lautet.
 - Bypass: `vX.Y.Z` aus `VERSION` von `canary`, grösser als die letzte Stable-Version.
 
-Der Updater der Plattform bietet nur reguläre Releases an (`releases/latest` schliesst Pre-Releases aus). Betas erscheinen daher bei Installationen nicht als Update.
+Der Updater der Plattform kennt zwei Update-Kanäle, wählbar unter Administration → Updates (gespeichert je Installation in `storage/app/update-channel.json`):
+
+- **Stabil** (Standard): nur reguläre Releases (`releases/latest`). Betas erscheinen nicht.
+- **Beta**: zusätzlich Pre-Releases, angeboten wird die höchste Version. `1.25.0-beta.2` gilt als neuer als `1.24.0`, aber älter als `1.25.0`. Erscheint die Stable-Version, wird sie normal als Update angeboten. Ein Zurückwechseln auf «Stabil» installiert nichts; die Installation bleibt auf ihrer Version, bis ein neueres Stable erscheint.
+
+Beta-Releases bekommen wie Stable-Releases das `vendor.zip` angehängt, damit sie auch auf Servern ohne Composer installierbar sind.
 
 ## Release-Notizen
 

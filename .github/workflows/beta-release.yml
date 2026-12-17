@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # nur, um nach dem Release das Vendor-Paket (release-vendor.yml) anzustossen
 
 # Alle drei Release-Workflows teilen sich eine Gruppe: Es läuft immer nur ein Release, alle anderen warten.
 concurrency:
@@ -32,6 +33,7 @@ env:
   # RELEASE_TOKEN (optional) wird gebraucht, wenn Branch Protection den Standard-Token blockiert oder
   # wenn sich .github/workflows/* zwischen den Branches unterscheidet. Siehe docs/RELEASES.md.
   GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+  RELEASE_TOKEN_SET: ${{ secrets.RELEASE_TOKEN != '' }}
 
 jobs:
   beta:
@@ -159,6 +161,17 @@ jobs:
             echo "- Quelle: \`$SOURCE_BRANCH\` → \`$TARGET_BRANCH\` (Commit \`${SHA:0:9}\`)"
             echo "- Release: $(jq -r .url <<<"$info")"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Vom Standard-Token ausgelöste Ereignisse starten keine weiteren Workflows, deshalb wird das Vendor-Paket hier selbst
+      # angestossen (damit Betas auch auf Servern ohne Composer installierbar sind). Mit RELEASE_TOKEN geschieht das von allein.
+      - name: Vendor-Paket anstossen
+        if: steps.ver.outputs.skip != 'true' && env.RELEASE_TOKEN_SET != 'true'
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          gh workflow run release-vendor.yml --ref "$DEFAULT_BRANCH" -f tag="$TAG" \
+            || echo "::warning::Das Vendor-Paket konnte nicht angestossen werden. Start von Hand: Workflow «Vendor-Paket» mit dem Tag $TAG."
 
       - name: Hinweis bei bereits veröffentlichtem Stand
         if: steps.ver.outputs.skip == 'true'

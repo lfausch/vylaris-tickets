@@ -122,6 +122,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/meldungen/{report}', [Admin\ReportController::class, 'update'])->name('reports.update');
         Route::get('/update', [Admin\UpdateController::class, 'index'])->name('update');
         Route::post('/update', [Admin\UpdateController::class, 'install'])->name('update.install');
+        Route::put('/update/kanal', [Admin\UpdateController::class, 'channel'])->name('update.channel');
     });
 
     // Reseller-Bereich (Plesk-Prinzip: Reseller verwalten ihre eigenen Veranstalter)

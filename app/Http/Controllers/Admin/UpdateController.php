@@ -25,7 +25,7 @@ class UpdateController extends Controller
 
         // Ohne Liste (z. B. GitHub-Abfrage fehlgeschlagen) bleibt wenigstens das neueste Release sichtbar.
         if ($releases === [] && $latest) {
-            $releases = [['version' => $latest['version'], 'tag' => $latest['tag'], 'name' => '', 'notes' => $latest['notes'], 'url' => $latest['url'], 'published_at' => $latest['published_at'] ?? '']];
+            $releases = [['version' => $latest['version'], 'tag' => $latest['tag'], 'name' => '', 'notes' => $latest['notes'], 'url' => $latest['url'], 'published_at' => $latest['published_at'] ?? '', 'prerelease' => $latest['prerelease'] ?? false]];
         }
 
         $newer = array_values(array_filter($releases, fn ($r) => version_compare($r['version'], $current, '>')));
@@ -33,13 +33,21 @@ class UpdateController extends Controller
 
         return view('admin.update', [
             'current' => $current, 'latest' => $latest, 'error' => $error, 'status' => $updater->status(), 'deps' => $updater->dependencyInfo(),
-            'newer' => $newer, 'older' => $older,
+            'newer' => $newer, 'older' => $older, 'channel' => $updater->channel(), 'channels' => Updater::CHANNELS,
         ]);
+    }
+
+    public function channel(Request $request, Updater $updater): RedirectResponse
+    {
+        $data = $request->validate(['channel' => ['required', 'in:'.implode(',', array_keys(Updater::CHANNELS))]]);
+        $updater->setChannel($data['channel']);
+
+        return redirect()->route('admin.update', ['refresh' => 1])->with('status', 'Update-Kanal: '.Updater::CHANNELS[$data['channel']].'.');
     }
 
     public function install(Request $request, Updater $updater): RedirectResponse
     {
-        $request->validate(['version' => ['required', 'regex:/^\d+\.\d+\.\d+$/']]);
+        $request->validate(['version' => ['required', 'regex:/^\d+\.\d+\.\d+(-beta\.\d+)?$/']]);
 
         try {
             $latest = $updater->latest();

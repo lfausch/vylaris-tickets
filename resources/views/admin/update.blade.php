@@ -43,7 +43,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <div class="text-sm text-emerald-900">Neueste Version</div>
-                            <div class="text-xl font-bold text-emerald-900">{{ $latest['version'] }}</div>
+                            <div class="flex items-center gap-2 text-xl font-bold text-emerald-900">{{ $latest['version'] }}@if (! empty($latest['prerelease']))<span class="badge badge-warning">Beta</span>@endif</div>
                             <div class="mt-0.5 text-xs text-emerald-800">
                                 @if ($date($latest['published_at'] ?? null)) Veröffentlicht am {{ $date($latest['published_at']) }}@endif
                                 @if ($behind > 1) · {{ $behind }} Versionen neuer als deine @endif
@@ -54,9 +54,10 @@
                         @endif
                     </div>
                     @if ($latest['zip_url'])
-                        <form method="POST" action="{{ route('admin.update.install') }}" onsubmit="return confirm('Update jetzt installieren? Die Seite ist kurz im Wartungsmodus.')" class="mt-4 space-y-2">@csrf
+                        <form method="POST" action="{{ route('admin.update.install') }}" onsubmit="return confirm('{{ ! empty($latest['prerelease']) ? 'Das ist eine Beta-Version und noch nicht als stabil freigegeben. Trotzdem installieren? Die Seite ist kurz im Wartungsmodus.' : 'Update jetzt installieren? Die Seite ist kurz im Wartungsmodus.' }}')" class="mt-4 space-y-2">@csrf
                             <input type="hidden" name="version" value="{{ $latest['version'] }}">
                             <button class="btn btn-primary"><x-icon name="download" :size="16" />Jetzt auf {{ $latest['version'] }} aktualisieren</button>
+                            @if (! empty($latest['prerelease']))<p class="text-xs font-medium text-amber-800">Beta-Version: Sie ist noch nicht als stabil freigegeben und kann Fehler enthalten.</p>@endif
                             <p class="text-xs text-emerald-900/80">Vorher wird automatisch eine Sicherung erstellt. Bei einem Fehler wird zurückgerollt. Bitte das Fenster während der Installation nicht schliessen.</p>
                         </form>
                     @endif
@@ -81,6 +82,7 @@
                                 <span class="flex flex-wrap items-center gap-2">
                                     <span class="text-lg font-semibold">{{ $r['version'] }}</span>
                                     @if ($i === 0)<span class="badge badge-success">Neueste</span>@endif
+                                    @if (! empty($r['prerelease']))<span class="badge badge-warning">Beta</span>@endif
                                     @if ($date($r['published_at']))<span class="text-xs text-slate-500">{{ $date($r['published_at']) }}</span>@endif
                                 </span>
                                 <x-icon name="chevron" :size="18" class="text-slate-400 transition-transform" ::class="show ? '' : 'rotate-180'" />
@@ -111,6 +113,7 @@
                                 <span class="flex flex-wrap items-center gap-2">
                                     <span class="font-semibold">{{ $r['version'] }}</span>
                                     @if ($isCurrent)<span class="badge badge-brand">Installiert</span>@endif
+                                    @if (! empty($r['prerelease']))<span class="badge badge-warning">Beta</span>@endif
                                     @if ($date($r['published_at']))<span class="text-xs text-slate-500">{{ $date($r['published_at']) }}</span>@endif
                                 </span>
                                 <x-icon name="chevron" :size="18" class="text-slate-400 transition-transform" ::class="show ? '' : 'rotate-180'" />
@@ -152,6 +155,24 @@
         @endif
 
         <section class="card">
+            <h2 class="text-base font-semibold">Update-Kanal</h2>
+            <form method="POST" action="{{ route('admin.update.channel') }}" class="mt-3">@csrf @method('PUT')
+                <div class="segmented w-full" role="group" aria-label="Update-Kanal">
+                    @foreach ($channels as $key => $label)
+                        <button type="submit" name="channel" value="{{ $key }}" class="flex-1 {{ $channel === $key ? 'is-active' : '' }}" aria-pressed="{{ $channel === $key ? 'true' : 'false' }}">{{ $label }}</button>
+                    @endforeach
+                </div>
+            </form>
+            <p class="mt-3 text-xs text-slate-500">
+                @if ($channel === 'beta')
+                    Du bekommst auch Beta-Versionen, bevor sie als stabil freigegeben sind. Sie können Fehler enthalten. Erscheint die Stable-Version, wird sie normal als Update angeboten.
+                @else
+                    Du bekommst nur geprüfte, stabile Versionen. Wähle «Beta», um neue Funktionen früher zu testen.
+                @endif
+            </p>
+        </section>
+
+        <section class="card">
             <h2 class="text-base font-semibold">Server</h2>
             <dl class="mt-3 space-y-2 text-sm">
                 <div class="flex justify-between gap-3"><dt class="text-slate-500">Composer</dt><dd class="text-right font-medium">{{ $deps['composer'] ?? 'nicht gefunden' }}</dd></div>
@@ -163,7 +184,7 @@
 
         <section class="card text-xs text-slate-500">
             <div class="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700"><x-icon name="shield" :size="16" />Sichere Quelle</div>
-            Updates werden ausschliesslich aus dem offiziellen Repository <code>{{ Updater::REPOSITORY }}</code> über eine verschlüsselte HTTPS-Verbindung geladen. Betas werden nie angeboten.
+            Updates werden ausschliesslich aus dem offiziellen Repository <code>{{ Updater::REPOSITORY }}</code> über eine verschlüsselte HTTPS-Verbindung geladen. Beta-Versionen gibt es nur, wenn du den Beta-Kanal wählst.
         </section>
     </aside>
 </div>

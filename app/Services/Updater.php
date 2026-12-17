@@ -48,29 +48,89 @@ class Updater
         return is_file($file) ? trim((string) file_get_contents($file)) : '0.0.0';
     }
 
+    public const CHANNELS = ['stable' => 'Stabil', 'beta' => 'Beta'];
+
+    private const VERSION_RE = '/^\d+\.\d+\.\d+(-beta\.\d+)?$/';
+
+    /** Gewählter Update-Kanal dieser Installation: «stable» (Standard) oder «beta». */
+    public function channel(): string
+    {
+        $file = $this->base.'/storage/app/update-channel.json';
+        $channel = is_file($file) ? (json_decode((string) file_get_contents($file), true)['channel'] ?? 'stable') : 'stable';
+
+        return array_key_exists($channel, self::CHANNELS) ? $channel : 'stable';
+    }
+
+    public function setChannel(string $channel): void
+    {
+        if (! array_key_exists($channel, self::CHANNELS)) {
+            throw new RuntimeException('Unbekannter Update-Kanal.');
+        }
+
+        $file = $this->base.'/storage/app/update-channel.json';
+        File::ensureDirectoryExists(dirname($file));
+        file_put_contents($file, json_encode(['channel' => $channel]));
+        $this->forgetCaches();
+    }
+
+    private function forgetCaches(): void
+    {
+        foreach (['stable', 'beta'] as $c) {
+            Cache::forget('tickets.update.latest.'.$c);
+            Cache::forget('tickets.update.changelog.'.$c);
+        }
+    }
+
     /**
-     * Fragt das neueste Release ab.
+     * Fragt das neueste Release des gewählten Kanals ab. Stabil: nur reguläre Releases. Beta: zusätzlich Pre-Releases;
+     * es zählt die höchste Version.
      *
-     * @return array{version:string,tag:string,notes:string,url:string,zip_url:string,newer:bool}
+     * @return array{version:string,tag:string,notes:string,url:string,zip_url:string,newer:bool,prerelease:bool}
      */
     public function latest(bool $fresh = false): array
     {
+        $channel = $this->channel();
+        $key = 'tickets.update.latest.'.$channel;
+
         if ($fresh) {
-            Cache::forget('tickets.update.latest');
+            Cache::forget($key);
         }
 
-        $release = Cache::remember('tickets.update.latest', 3600, function () {
-            $response = Http::acceptJson()->withHeaders(['User-Agent' => 'vylaris-tickets-updater'])->timeout(15)
-                ->get('https://api.github.com/repos/'.self::REPOSITORY.'/releases/latest');
+        $release = Cache::remember($key, 3600, function () use ($channel) {
+            $headers = ['User-Agent' => 'vylaris-tickets-updater'];
 
-            if (! $response->ok()) {
-                throw new RuntimeException('Die Update-Quelle ist nicht erreichbar (HTTP '.$response->status().').');
+            if ($channel === 'beta') {
+                $response = Http::acceptJson()->withHeaders($headers)->timeout(15)
+                    ->get('https://api.github.com/repos/'.self::REPOSITORY.'/releases', ['per_page' => 30]);
+                if (! $response->ok()) {
+                    throw new RuntimeException('Die Update-Quelle ist nicht erreichbar (HTTP '.$response->status().').');
+                }
+                $best = null;
+                foreach ((array) $response->json() as $candidate) {
+                    $v = ltrim((string) ($candidate['tag_name'] ?? ''), 'vV');
+                    if (! is_array($candidate) || ! empty($candidate['draft']) || ! preg_match(self::VERSION_RE, $v)) {
+                        continue;
+                    }
+                    if ($best === null || version_compare($v, ltrim((string) $best['tag_name'], 'vV'), '>')) {
+                        $best = $candidate;
+                    }
+                }
+                if ($best === null) {
+                    throw new RuntimeException('Es wurde kein Release gefunden.');
+                }
+                $release = $best;
+            } else {
+                $response = Http::acceptJson()->withHeaders($headers)->timeout(15)
+                    ->get('https://api.github.com/repos/'.self::REPOSITORY.'/releases/latest');
+                if (! $response->ok()) {
+                    throw new RuntimeException('Die Update-Quelle ist nicht erreichbar (HTTP '.$response->status().').');
+                }
+                $release = $response->json();
             }
 
-            $release = $response->json();
             $version = ltrim((string) ($release['tag_name'] ?? ''), 'vV');
 
-            if (! preg_match('/^\d+\.\d+\.\d+$/', $version)) {
+            if (! preg_match(self::VERSION_RE, $version)) {
                 throw new RuntimeException('Die neueste Version hat ein ungültiges Format.');
             }
 
@@ -92,6 +152,7 @@ class Updater
                 'notes' => (string) ($release['body'] ?? ''),
                 'url' => (string) ($release['html_url'] ?? ''),
                 'published_at' => (string) ($release['published_at'] ?? ''),
+                'prerelease' => ! empty($release['prerelease']),
                 'zip_url' => $zip,
                 'vendor_url' => $vendor,
             ];
@@ -101,18 +162,21 @@ class Updater
     }
 
     /**
-     * Die zuletzt veröffentlichten regulären Releases (ohne Entwürfe und Betas), neueste zuerst, für die Änderungsliste.
+     * Die zuletzt veröffentlichten Releases (ohne Entwürfe; Betas nur im Beta-Kanal), neueste zuerst, für die Änderungsliste.
      * Ein Fehler beim Abruf macht die Update-Seite nicht unbrauchbar: dann ist die Liste einfach leer.
      *
-     * @return list<array{version:string,tag:string,name:string,notes:string,url:string,published_at:string}>
+     * @return list<array{version:string,tag:string,name:string,notes:string,url:string,published_at:string,prerelease:bool}>
      */
     public function changelog(bool $fresh = false, int $limit = 15): array
     {
+        $channel = $this->channel();
+        $key = 'tickets.update.changelog.'.$channel;
+
         if ($fresh) {
-            Cache::forget('tickets.update.changelog');
+            Cache::forget($key);
         }
 
-        $cached = Cache::get('tickets.update.changelog');
+        $cached = Cache::get($key);
         if (is_array($cached)) {
             return array_slice($cached, 0, $limit);
         }
@@ -131,7 +195,7 @@ class Updater
         $list = [];
         foreach ($response->json() as $release) {
             $version = ltrim((string) ($release['tag_name'] ?? ''), 'vV');
-            if (! is_array($release) || ! empty($release['draft']) || ! empty($release['prerelease']) || ! preg_match('/^\d+\.\d+\.\d+$/', $version)) {
+            if (! is_array($release) || ! empty($release['draft']) || ! preg_match(self::VERSION_RE, $version) || (! empty($release['prerelease']) && $channel !== 'beta')) {
                 continue;
             }
             $list[] = [
@@ -141,11 +205,12 @@ class Updater
                 'notes' => (string) ($release['body'] ?? ''),
                 'url' => (string) ($release['html_url'] ?? ''),
                 'published_at' => (string) ($release['published_at'] ?? ''),
+                'prerelease' => ! empty($release['prerelease']),
             ];
         }
         usort($list, fn ($a, $b) => version_compare($b['version'], $a['version']));
 
-        Cache::put('tickets.update.changelog', $list, 3600);
+        Cache::put($key, $list, 3600);
 
         return array_slice($list, 0, $limit);
     }
@@ -167,7 +232,7 @@ class Updater
     /** Gibt die gecachte Prüfung zurück, ohne das Netzwerk zu verwenden (z. B. für Hinweise im Dashboard). */
     public function cachedLatest(): ?array
     {
-        $cached = Cache::get('tickets.update.latest');
+        $cached = Cache::get('tickets.update.latest.'.$this->channel());
 
         return $cached ? $this->withNewer($cached) : null;
     }
@@ -246,8 +311,7 @@ class Updater
 
             $this->artisan('up');
             $down = false;
-            Cache::forget('tickets.update.latest');
-            Cache::forget('tickets.update.changelog');
+            $this->forgetCaches();
             $this->write('Erfolgreich auf Version '.$version.' aktualisiert.', $version, 'ok');
         } catch (\Throwable $e) {
             Log::error('Update fehlgeschlagen', ['version' => $version, 'error' => $e->getMessage()]);
