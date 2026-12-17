@@ -308,6 +308,7 @@ class Updater
             $this->artisan('package:discover');
             $this->artisan('migrate', ['--force' => true]);
             $this->artisan('optimize:clear');
+            $this->flushOpcache();
 
             $this->artisan('up');
             $down = false;
@@ -325,6 +326,7 @@ class Updater
                 if ($backup) {
                     $this->restore($backup, $paths);
                     $this->artisan('optimize:clear');
+                    $this->flushOpcache();
                 }
                 $this->write('Fehlgeschlagen und zurückgerollt: '.$e->getMessage(), $version, 'failed');
             } catch (\Throwable $rollback) {
@@ -728,12 +730,26 @@ class Updater
         File::deleteDirectory($tmp);
     }
 
+    /**
+     * Verwirft den PHP-Opcache. Ohne das mischen die nächsten Anfragen alte und neue Dateien (der Opcache prüft Änderungen
+     * nur alle paar Sekunden), was direkt nach einem Update zu einer Fehlerseite führen kann, die sich beim Neuladen von selbst löst.
+     */
+    protected function flushOpcache(): void
+    {
+        if (function_exists('opcache_reset')) {
+            @opcache_reset();
+        }
+    }
+
     /** Spiegelt Quelle nach Ziel (kopiert Neues, entfernt Veraltetes). Fehlt die Quelle, wird das Ziel entfernt. */
     private function mirror(string $src, string $dst): void
     {
         if (is_file($src)) {
             File::ensureDirectoryExists(dirname($dst));
             copy($src, $dst);
+            if (function_exists('opcache_invalidate') && str_ends_with($dst, '.php')) {
+                @opcache_invalidate($dst, true);
+            }
 
             return;
         }
