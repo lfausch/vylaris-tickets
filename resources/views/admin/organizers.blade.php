@@ -5,7 +5,7 @@
 <h1 class="page-title mb-6">Veranstalter</h1>
 @error('organizer')<div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ $message }}</div>@enderror
 <form method="GET" class="mb-4 flex gap-2"><input name="q" value="{{ request('q') }}" class="input !w-72" placeholder="Name suchen" aria-label="Suche"><button class="btn btn-ghost">Suchen</button></form>
-<div class="table-wrap">
+<div class="table-wrap table-stack">
     <table>
         <thead><tr><th>Name</th><th>Reseller</th><th>Events</th><th>Team</th><th>Status</th><th></th></tr></thead>
         <tbody>
@@ -19,7 +19,7 @@
                 <td>
                     <div class="flex items-center justify-end gap-3">
                         <a class="text-brand" href="{{ route('admin.organizers.edit', $o) }}">Bearbeiten</a>
-                        <form method="POST" action="{{ route('admin.organizers.destroy', $o) }}" onsubmit="return confirm('Veranstalter «{{ $o->name }}» samt Events löschen?')">@csrf @method('DELETE')<button class="text-red-600">Löschen</button></form>
+                        <form method="POST" action="{{ route('admin.organizers.destroy', $o) }}" data-confirm="Veranstalter «{{ $o->name }}» samt Events löschen?">@csrf @method('DELETE')<button class="text-red-600">Löschen</button></form>
                     </div>
                 </td>
             </tr>

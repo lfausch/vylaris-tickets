@@ -13,7 +13,7 @@
         @error('body')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
     </div>
     <div class="flex flex-wrap items-center gap-3">
-        <button class="btn btn-primary" onclick="return confirm('Nachricht jetzt an {{ $recipients }} Empfänger senden?')" @disabled($recipients === 0)><x-icon name="mail" :size="16" />An alle senden</button>
+        <button class="btn btn-primary" data-confirm="Nachricht jetzt an {{ $recipients }} Empfänger senden?" @disabled($recipients === 0)><x-icon name="mail" :size="16" />An alle senden</button>
         <button name="test" value="1" class="btn btn-ghost">Test an mich</button>
     </div>
 </form>

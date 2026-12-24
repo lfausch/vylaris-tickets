@@ -32,7 +32,7 @@
                 @forelse ($devices as $d)
                     <li class="flex items-center justify-between gap-3 py-2">
                         <div><div class="font-medium">{{ $d->device ?: 'Gerät' }}</div><div class="text-xs text-slate-500">Seit {{ $d->created_at->format('d.m.Y') }}@if ($d->last_used_at) · zuletzt {{ $d->last_used_at->format('d.m.Y H:i') }}@endif</div></div>
-                        <form method="POST" action="{{ route('push.destroy', $d->id) }}" onsubmit="return confirm('Gerät entfernen?')">@csrf @method('DELETE')<button class="text-red-600">Entfernen</button></form>
+                        <form method="POST" action="{{ route('push.destroy', $d->id) }}" data-confirm="Gerät entfernen?">@csrf @method('DELETE')<button class="text-red-600">Entfernen</button></form>
                     </li>
                 @empty
                     <li class="py-2 text-slate-500">Noch kein Gerät angemeldet.</li>

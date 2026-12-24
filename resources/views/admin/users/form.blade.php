@@ -22,13 +22,13 @@
         @foreach ($resellers as $r)
             <div class="flex items-center justify-between gap-3 py-2 text-sm">
                 <div><span class="font-medium">{{ $r->name }}</span> <span class="chip">Reseller · {{ \App\Enums\ResellerRole::tryFrom($r->pivot->role)?->label() ?? $r->pivot->role }}</span></div>
-                <form method="POST" action="{{ route('admin.users.detach', [$user, 'reseller', $r->id]) }}" onsubmit="return confirm('Zuordnung entfernen?')">@csrf @method('DELETE')<button class="text-red-600">Entfernen</button></form>
+                <form method="POST" action="{{ route('admin.users.detach', [$user, 'reseller', $r->id]) }}" data-confirm="Zuordnung entfernen?">@csrf @method('DELETE')<button class="text-red-600">Entfernen</button></form>
             </div>
         @endforeach
         @foreach ($organizers as $o)
             <div class="flex items-center justify-between gap-3 py-2 text-sm">
                 <div><span class="font-medium">{{ $o->name }}</span> <span class="chip">Veranstalter · {{ \App\Enums\OrganizerRole::tryFrom($o->pivot->role)?->label() ?? $o->pivot->role }}</span></div>
-                <form method="POST" action="{{ route('admin.users.detach', [$user, 'organizer', $o->id]) }}" onsubmit="return confirm('Zuordnung entfernen?')">@csrf @method('DELETE')<button class="text-red-600">Entfernen</button></form>
+                <form method="POST" action="{{ route('admin.users.detach', [$user, 'organizer', $o->id]) }}" data-confirm="Zuordnung entfernen?">@csrf @method('DELETE')<button class="text-red-600">Entfernen</button></form>
             </div>
         @endforeach
         @if ($resellers->isEmpty() && $organizers->isEmpty())<div class="py-2 text-sm text-slate-500">Keine Zuordnungen.</div>@endif

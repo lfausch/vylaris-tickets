@@ -23,7 +23,7 @@
     <button class="btn btn-ghost">Suchen</button>
     @if (request()->hasAny(['q', 'rolle']))<a href="{{ route('admin.users.index') }}" class="text-sm text-slate-500 hover:text-brand">Zurücksetzen</a>@endif
 </form>
-<div class="table-wrap">
+<div class="table-wrap table-stack">
     <table>
         <thead><tr><th>Name</th><th>E-Mail</th><th>Rolle</th><th>Zugänge</th><th></th></tr></thead>
         <tbody>
@@ -37,7 +37,7 @@
                     <div class="flex items-center justify-end gap-3">
                         <a class="text-brand" href="{{ route('admin.users.edit', $u) }}">Bearbeiten</a>
                         @unless ($u->is(auth()->user()))
-                            <form method="POST" action="{{ route('admin.users.destroy', $u) }}" onsubmit="return confirm('Benutzer «{{ $u->name }}» löschen?')">@csrf @method('DELETE')<button class="text-red-600">Löschen</button></form>
+                            <form method="POST" action="{{ route('admin.users.destroy', $u) }}" data-confirm="Benutzer «{{ $u->name }}» löschen?">@csrf @method('DELETE')<button class="text-red-600">Löschen</button></form>
                         @endunless
                     </div>
                 </td>

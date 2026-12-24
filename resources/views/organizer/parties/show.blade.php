@@ -62,7 +62,7 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="rounded-full px-2.5 py-0.5 text-xs font-medium {{ ['yes' => 'bg-emerald-100 text-emerald-800', 'maybe' => 'bg-amber-100 text-amber-800', 'no' => 'bg-red-100 text-red-800'][$g->response] ?? 'bg-slate-100 text-slate-600' }}">{{ $g->responseLabel() }}</span>
-                        <button type="button" class="btn btn-ghost !px-2 !py-1 text-xs" x-data="{ ok: false }" @click="navigator.clipboard.writeText(@js($g->url())).then(() => { ok = true; setTimeout(() => ok = false, 1500) })"><span x-text="ok ? 'Kopiert' : 'Link'"></span></button>
+                        <button type="button" class="btn btn-ghost !px-2 !py-1 text-xs" data-copy="{{ $g->url() }}" data-copy-label="Einladungslink">Link</button>
                         @if ($g->email)
                             <form method="POST" action="{{ route('organizer.parties.send', [$organizer, $party]) }}">@csrf<input type="hidden" name="guest" value="{{ $g->id }}"><button class="btn btn-ghost !px-2 !py-1 text-xs" title="Einladung erneut senden">{{ $g->invited_at ? 'Erneut' : 'Senden' }}</button></form>
                         @endif
@@ -87,7 +87,7 @@
         <summary class="cursor-pointer select-none font-semibold">Aktivität der Gäste <span class="font-normal text-slate-500">({{ $activity->count() }} letzte)</span></summary>
         <ul class="mt-3 divide-y divide-slate-100 text-sm">
             @foreach ($activity as $a)
-                <li class="flex flex-wrap items-baseline justify-between gap-2 py-2"><span><strong class="font-medium">{{ $a->guest?->name ?? 'Gast' }}</strong> · {{ $a->label() }}@if ($a->detail): {{ $a->detail }}@endif</span><span class="text-xs text-slate-500">{{ $a->created_at->format('d.m.Y H:i') }}</span></li>
+                <li class="flex flex-wrap items-baseline justify-between gap-2 py-2"><span><strong class="font-medium">{{ $a->guest?->name ?? 'Gast' }}</strong> · {{ $a->label() }}@if ($a->detail): {{ $a->detail }}@endif</span><span class="text-xs text-slate-500"><x-time :at="$a->created_at" /></span></li>
             @endforeach
         </ul>
     </details>
@@ -104,7 +104,7 @@
         <x-field name="subject" label="Betreff" maxlength="150" required />
         <div><label class="label" for="body">Nachricht</label><textarea id="body" name="body" rows="5" maxlength="5000" required class="input">{{ old('body') }}</textarea>
             @error('body')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror</div>
-        <button class="btn btn-primary" onclick="return confirm('Nachricht jetzt an die gewählten Gäste senden?')">Senden</button>
+        <button class="btn btn-primary" data-confirm="Nachricht jetzt an die gewählten Gäste senden?">Senden</button>
     </form>
 </div>
 
@@ -136,7 +136,7 @@
 </div>
 @endif
 
-<form method="POST" action="{{ route('organizer.parties.destroy', [$organizer, $party]) }}" class="mt-10" onsubmit="return confirm('Einladung samt Gästeliste endgültig löschen?')">@csrf @method('DELETE')
+<form method="POST" action="{{ route('organizer.parties.destroy', [$organizer, $party]) }}" class="mt-10" data-confirm="Einladung samt Gästeliste endgültig löschen?">@csrf @method('DELETE')
     <button class="btn btn-danger">Einladung löschen</button>
 </form>
 @endsection

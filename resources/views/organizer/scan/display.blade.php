@@ -26,7 +26,7 @@
                 <p class="mt-2 text-center text-xs text-slate-500">Gültig bis {{ $pairing->expires_at->format('H:i') }} Uhr</p>
                 <div class="mt-4 flex gap-2">
                     <form method="POST" action="{{ route('organizer.scan.display.pair', [$organizer, $event]) }}" class="flex-1">@csrf<button class="btn btn-ghost w-full">Neuer Code</button></form>
-                    <form method="POST" action="{{ route('organizer.scan.display.revoke', [$organizer, $event, $pairing]) }}" class="flex-1" onsubmit="return confirm('Smartphone trennen?')">@csrf @method('DELETE')<button class="btn btn-ghost w-full !text-red-500">Trennen</button></form>
+                    <form method="POST" action="{{ route('organizer.scan.display.revoke', [$organizer, $event, $pairing]) }}" class="flex-1" data-confirm="Smartphone trennen?">@csrf @method('DELETE')<button class="btn btn-ghost w-full !text-red-500">Trennen</button></form>
                 </div>
             @else
                 <div class="py-4 text-center">

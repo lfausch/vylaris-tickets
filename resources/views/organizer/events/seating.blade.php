@@ -35,7 +35,7 @@
                     </div>
                     <span class="pb-2 text-sm text-slate-500">{{ $seatCounts[$s->id] ?? 0 }} Plätze</span>
                     <button class="btn btn-ghost">Speichern</button>
-                    <button form="del-s-{{ $s->id }}" class="btn btn-danger" onclick="return confirm('Bereich mit allen Plätzen löschen?')">Löschen</button>
+                    <button form="del-s-{{ $s->id }}" class="btn btn-danger" data-confirm="Bereich mit allen Plätzen löschen?">Löschen</button>
                 </form>
                 <form id="del-s-{{ $s->id }}" method="POST" action="{{ route('organizer.seating.sections.destroy', [$organizer, $event, $s]) }}">@csrf @method('DELETE')</form>
                 <details class="mt-3">

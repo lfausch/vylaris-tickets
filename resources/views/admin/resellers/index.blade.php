@@ -6,7 +6,7 @@
     <h1 class="page-title">Reseller</h1>
     <a href="{{ route('admin.resellers.create') }}" class="btn btn-primary">Reseller anlegen</a>
 </div>
-<div class="table-wrap">
+<div class="table-wrap table-stack">
     <table>
         <thead><tr><th>Name</th><th>Domain</th><th>Veranstalter</th><th>Status</th><th></th></tr></thead>
         <tbody>

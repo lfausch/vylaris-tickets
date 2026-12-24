@@ -6,7 +6,7 @@
 <div class="mt-2 mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
         <h1 class="page-title">{{ $order->number }}</h1>
-        <p class="text-sm text-slate-500">{{ $order->created_at->format('d.m.Y H:i') }} · {{ \App\Models\Order::methodLabel($order->payment_method) }} · <span class="font-medium">{{ $order->statusLabel() }}</span></p>
+        <p class="text-sm text-slate-500"><x-time :at="$order->created_at" /> · {{ \App\Models\Order::methodLabel($order->payment_method) }} · <span class="font-medium">{{ $order->statusLabel() }}</span></p>
     </div>
     <div class="text-2xl font-bold">{{ $order->total() }}</div>
 </div>
@@ -16,7 +16,7 @@
         <a href="{{ route('organizer.door.pdf', [$organizer, $event, $order]) }}" target="_blank" class="btn btn-primary">Tickets drucken (PDF)</a>
         <a href="{{ route('organizer.door.show', [$organizer, $event]) }}" class="btn btn-ghost">Nächster Verkauf</a>
         @if ($order->cashSession?->isOpen())
-            <form method="POST" action="{{ route('organizer.door.void', [$organizer, $event, $order]) }}" onsubmit="return confirm('Verkauf stornieren? Der Betrag muss zurückgegeben werden.')">@csrf @method('DELETE')
+            <form method="POST" action="{{ route('organizer.door.void', [$organizer, $event, $order]) }}" data-confirm="Verkauf stornieren? Der Betrag muss zurückgegeben werden.">@csrf @method('DELETE')
                 <button class="btn btn-danger">Verkauf stornieren</button>
             </form>
         @endif

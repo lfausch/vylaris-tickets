@@ -9,6 +9,7 @@ import eventDates from './event-dates';
 import palette from './palette';
 import { themeToggle } from './theme';
 import { initUndo, initDrafts } from './qol';
+import { initUi } from './ui';
 import { installHint, registerServiceWorker } from './pwa';
 
 window.Alpine = Alpine;
@@ -26,3 +27,4 @@ registerServiceWorker();
 Alpine.start();
 initUndo();
 initDrafts();
+initUi();

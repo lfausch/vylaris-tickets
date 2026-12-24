@@ -7,7 +7,7 @@
 <div class="card divide-y divide-slate-100 overflow-hidden p-0">
     @forelse ($sessions as $s)
         <a href="{{ route('organizer.door.report', [$organizer, $event, $s]) }}" class="flex items-center justify-between px-6 py-3 hover:bg-slate-50">
-            <div><div class="font-medium">{{ $s->user->name }}</div><div class="text-sm text-slate-500">{{ $s->opened_at->format('d.m.Y H:i') }} – {{ $s->closed_at?->format('H:i') ?? 'offen' }}</div></div>
+            <div><div class="font-medium">{{ $s->user->name }}</div><div class="text-sm text-slate-500"><x-time :at="$s->opened_at" /> – {{ $s->closed_at?->format('H:i') ?? 'offen' }}</div></div>
             <span class="text-sm {{ $s->isOpen() ? 'text-amber-700' : 'text-slate-500' }}">{{ $s->isOpen() ? 'Offen' : 'Abgeschlossen' }}</span>
         </a>
     @empty

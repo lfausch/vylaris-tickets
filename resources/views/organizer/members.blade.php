@@ -14,7 +14,7 @@
                         @foreach ($roles as $r)<option value="{{ $r->value }}" @selected($m->pivot->role === $r->value)>{{ $r->label() }}</option>@endforeach
                     </select>
                 </form>
-                <form method="POST" action="{{ route('organizer.members.destroy', [$organizer, $m]) }}" onsubmit="return confirm('Mitglied entfernen?')">@csrf @method('DELETE')
+                <form method="POST" action="{{ route('organizer.members.destroy', [$organizer, $m]) }}" data-confirm="Mitglied entfernen?">@csrf @method('DELETE')
                     <button class="text-sm text-red-600">Entfernen</button>
                 </form>
             </div>

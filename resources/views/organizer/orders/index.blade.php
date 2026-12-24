@@ -30,7 +30,7 @@
         <a href="{{ route('organizer.orders.show', [$organizer, $event, $o]) }}" class="row-link flex-wrap">
             <div>
                 <div class="font-medium">{{ $o->number }} · {{ $o->customer_name }}</div>
-                <div class="text-sm text-slate-500">{{ $o->created_at->format('d.m.Y H:i') }} · {{ $o->channel === 'door' ? 'Abendkasse' : 'Online' }} · {{ \App\Models\Order::methodLabel($o->payment_method) }} · {{ $o->ticket_count }} Tickets</div>
+                <div class="text-sm text-slate-500"><x-time :at="$o->created_at" /> · {{ $o->channel === 'door' ? 'Abendkasse' : 'Online' }} · {{ \App\Models\Order::methodLabel($o->payment_method) }} · {{ $o->ticket_count }} Tickets</div>
             </div>
             <div class="text-right"><div class="font-semibold">{{ $o->total() }}</div><div class="text-xs text-slate-500">{{ $o->statusLabel() }}</div></div>
         </a>

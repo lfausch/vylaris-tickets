@@ -39,7 +39,7 @@
     </div>
 </form>
 @if ($reseller->exists)
-    <form method="POST" action="{{ route('admin.resellers.destroy', $reseller) }}" class="mt-6" onsubmit="return confirm('Reseller wirklich löschen?')">@csrf @method('DELETE')
+    <form method="POST" action="{{ route('admin.resellers.destroy', $reseller) }}" class="mt-6" data-confirm="Reseller wirklich löschen?">@csrf @method('DELETE')
         <button class="btn btn-danger">Reseller löschen</button>
     </form>
 @endif

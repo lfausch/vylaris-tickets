@@ -5,8 +5,8 @@
 <a href="{{ route('organizer.orders.index', [$organizer, $event]) }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand"><x-icon name="arrow-left" :size="15" />Bestellungen</a>
 <div class="mt-1 mb-6 flex flex-wrap items-start justify-between gap-3">
     <div>
-        <h1 class="page-title">{{ $order->number }}</h1>
-        <p class="text-sm text-slate-500">{{ $order->created_at->format('d.m.Y H:i') }} · {{ $order->channel === 'door' ? 'Abendkasse' : 'Online' }} · {{ \App\Models\Order::methodLabel($order->payment_method) }}</p>
+        <h1 class="page-title flex items-center gap-1">{{ $order->number }}<x-copy :value="$order->number" label="Bestellnummer" /></h1>
+        <p class="text-sm text-slate-500"><x-time :at="$order->created_at" /> · {{ $order->channel === 'door' ? 'Abendkasse' : 'Online' }} · {{ \App\Models\Order::methodLabel($order->payment_method) }}</p>
     </div>
     <div class="text-right"><div class="text-2xl font-bold">{{ $order->total() }}</div><div class="text-sm font-medium">{{ $order->statusLabel() }}</div></div>
 </div>
@@ -17,10 +17,10 @@
         <form method="POST" action="{{ route('organizer.orders.paid', [$organizer, $event, $order]) }}">@csrf<button class="btn btn-primary">Als bezahlt markieren</button></form>
     @endif
     @if ($order->isPending())
-        <form method="POST" action="{{ route('organizer.orders.cancel', [$organizer, $event, $order]) }}" onsubmit="return confirm('Bestellung stornieren?')">@csrf<button class="btn btn-ghost">Stornieren</button></form>
+        <form method="POST" action="{{ route('organizer.orders.cancel', [$organizer, $event, $order]) }}" data-confirm="Bestellung stornieren?">@csrf<button class="btn btn-ghost">Stornieren</button></form>
     @endif
     @if ($order->isPaid())
-        <form method="POST" action="{{ route('organizer.orders.refund', [$organizer, $event, $order]) }}" onsubmit="return confirm('Bestellung erstatten? Online bezahlte Beträge werden beim Zahlungsanbieter zurückgebucht.')">@csrf<button class="btn btn-danger">Erstatten</button></form>
+        <form method="POST" action="{{ route('organizer.orders.refund', [$organizer, $event, $order]) }}" data-confirm="Bestellung erstatten? Online bezahlte Beträge werden beim Zahlungsanbieter zurückgebucht.">@csrf<button class="btn btn-danger">Erstatten</button></form>
     @endif
     @if ($order->customer_email && ($order->isPaid() || $order->isPending()))
         <form method="POST" action="{{ route('organizer.orders.resend', [$organizer, $event, $order]) }}">@csrf<button class="btn btn-ghost">E-Mail erneut senden</button></form>
@@ -34,7 +34,7 @@
         <div>{{ $order->customer_name }}</div>
         <div class="text-slate-500">{{ $order->customer_email ?: 'keine E-Mail' }}</div>
         @if ($order->creator)<div class="text-slate-500">Erfasst von {{ $order->creator->name }}</div>@endif
-        @if ($order->paid_at)<div class="text-slate-500">Bezahlt am {{ $order->paid_at->format('d.m.Y H:i') }}</div>@endif
+        @if ($order->paid_at)<div class="text-slate-500">Bezahlt am <x-time :at="$order->paid_at" /></div>@endif
         @if ($order->expires_at && $order->isPending())<div class="text-amber-700">Reserviert bis {{ $order->expires_at->format('d.m.Y H:i') }}</div>@endif
     </div>
     <div class="card space-y-1 text-sm">

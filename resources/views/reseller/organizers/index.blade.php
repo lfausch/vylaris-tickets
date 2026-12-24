@@ -11,7 +11,7 @@
     @endif
 </div>
 @error('organizer')<div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ $message }}</div>@enderror
-<div class="table-wrap">
+<div class="table-wrap table-stack">
     <table>
         <thead><tr><th>Name</th><th>Team</th><th>Events</th><th>Status</th><th></th></tr></thead>
         <tbody>
@@ -35,7 +35,7 @@
                         <form method="POST" action="{{ route('reseller.organizers.toggle', [$reseller, $o]) }}">@csrf @method('PATCH')
                             <button class="text-brand">{{ $o->is_active ? 'Sperren' : 'Aktivieren' }}</button>
                         </form>
-                        <form method="POST" action="{{ route('reseller.organizers.destroy', [$reseller, $o]) }}" onsubmit="return confirm('Veranstalter «{{ $o->name }}» samt Events löschen?')">@csrf @method('DELETE')<button class="text-red-600">Löschen</button></form>
+                        <form method="POST" action="{{ route('reseller.organizers.destroy', [$reseller, $o]) }}" data-confirm="Veranstalter «{{ $o->name }}» samt Events löschen?">@csrf @method('DELETE')<button class="text-red-600">Löschen</button></form>
                     </div>
                 </td>
             </tr>

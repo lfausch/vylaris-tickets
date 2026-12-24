@@ -7,7 +7,7 @@
 <div class="mt-2 mb-6 flex flex-wrap items-start justify-between gap-3">
     <div>
         <h1 class="page-title">Kassenabschluss</h1>
-        <p class="text-sm text-slate-500">{{ $event->title }} · {{ $session->user->name }} · {{ $session->opened_at->format('d.m.Y H:i') }} bis {{ $session->closed_at?->format('H:i') ?? 'offen' }}</p>
+        <p class="text-sm text-slate-500">{{ $event->title }} · {{ $session->user->name }} · <x-time :at="$session->opened_at" /> bis {{ $session->closed_at?->format('H:i') ?? 'offen' }}</p>
     </div>
     <div class="flex gap-2 print:hidden">
         <button type="button" onclick="window.print()" class="btn btn-ghost">Drucken</button>

@@ -22,12 +22,12 @@
                 </div>
             </div>
             @if ($r->message)<p class="whitespace-pre-line rounded-lg bg-slate-50 p-3 text-sm">{{ $r->message }}</p>@endif
-            <div class="text-xs text-slate-500">{{ $r->created_at->format('d.m.Y H:i') }}@if ($r->reporter_email) · {{ $r->reporter_email }}@endif · Status: {{ ['open' => 'offen', 'resolved' => 'erledigt', 'dismissed' => 'abgewiesen'][$r->status] ?? $r->status }}</div>
+            <div class="text-xs text-slate-500"><x-time :at="$r->created_at" />@if ($r->reporter_email) · {{ $r->reporter_email }}@endif · Status: {{ ['open' => 'offen', 'resolved' => 'erledigt', 'dismissed' => 'abgewiesen'][$r->status] ?? $r->status }}</div>
             <div class="flex flex-wrap items-center gap-2">
                 @if ($r->status === 'open')
                     <form method="POST" action="{{ route('admin.reports.update', $r) }}" class="flex flex-wrap items-center gap-2">@csrf @method('PATCH')
                         <input name="reason" class="input w-64" placeholder="Sperrgrund (optional)">
-                        <button name="action" value="block" class="btn btn-danger" onclick="return confirm('Event sperren? Der Verkauf wird sofort gestoppt.')">Event sperren</button>
+                        <button name="action" value="block" class="btn btn-danger" data-confirm="Event sperren? Der Verkauf wird sofort gestoppt.">Event sperren</button>
                         <button name="action" value="resolve" class="btn btn-ghost">Erledigt</button>
                         <button name="action" value="dismiss" class="btn btn-ghost">Abweisen</button>
                     </form>

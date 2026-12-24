@@ -9,7 +9,7 @@
         <tbody>
         @forelse ($vouchers as $v)
             <tr>
-                <td class="font-mono font-medium">{{ $v->code }}</td>
+                <td class="font-mono font-medium"><span class="inline-flex items-center gap-1">{{ $v->code }}<x-copy :value="$v->code" label="Gutscheincode" class="!h-7 !w-7" /></span></td>
                 <td>{{ $v->type === 'percent' ? $v->value.' %' : \App\Support\Money::format($v->value, $organizer->default_currency) }}</td>
                 <td>{{ $v->event?->title ?? 'Alle Events' }}</td>
                 <td>{{ $v->used_count }}@if ($v->max_uses) / {{ $v->max_uses }}@endif</td>
@@ -17,7 +17,7 @@
                 <td class="text-right">
                     <div class="flex items-center justify-end gap-3">
                         <a href="{{ route('organizer.vouchers.edit', [$organizer, $v]) }}" class="text-brand">Bearbeiten</a>
-                        <form method="POST" action="{{ route('organizer.vouchers.destroy', [$organizer, $v]) }}" onsubmit="return confirm('Gutschein löschen?')">@csrf @method('DELETE')<button class="text-red-600">Löschen</button></form>
+                        <form method="POST" action="{{ route('organizer.vouchers.destroy', [$organizer, $v]) }}" data-confirm="Gutschein löschen?">@csrf @method('DELETE')<button class="text-red-600">Löschen</button></form>
                     </div>
                 </td>
             </tr>

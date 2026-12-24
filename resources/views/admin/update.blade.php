@@ -54,7 +54,7 @@
                         @endif
                     </div>
                     @if ($latest['zip_url'])
-                        <form method="POST" action="{{ route('admin.update.install') }}" onsubmit="return confirm('{{ ! empty($latest['prerelease']) ? 'Das ist eine Beta-Version und noch nicht als stabil freigegeben. Trotzdem installieren? Die Seite ist kurz im Wartungsmodus.' : 'Update jetzt installieren? Die Seite ist kurz im Wartungsmodus.' }}')" class="mt-4 space-y-2">@csrf
+                        <form method="POST" action="{{ route('admin.update.install') }}" data-confirm="{{ ! empty($latest['prerelease']) ? 'Das ist eine Beta-Version und noch nicht als stabil freigegeben. Trotzdem installieren? Die Seite ist kurz im Wartungsmodus.' : 'Update jetzt installieren? Die Seite ist kurz im Wartungsmodus.' }}" data-confirm-title="Update installieren" data-confirm-tone="neutral" class="mt-4 space-y-2">@csrf
                             <input type="hidden" name="version" value="{{ $latest['version'] }}">
                             <button class="btn btn-primary"><x-icon name="download" :size="16" />Jetzt auf {{ $latest['version'] }} aktualisieren</button>
                             @if (! empty($latest['prerelease']))<p class="text-xs font-medium text-amber-800">Beta-Version: Sie ist noch nicht als stabil freigegeben und kann Fehler enthalten.</p>@endif

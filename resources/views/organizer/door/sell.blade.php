@@ -82,7 +82,7 @@
             @endforelse
         </ul>
     </div>
-    <form method="POST" action="{{ route('organizer.door.close', [$organizer, $event, $session]) }}" class="card space-y-3" onsubmit="return confirm('Kasse jetzt abschliessen?')">@csrf
+    <form method="POST" action="{{ route('organizer.door.close', [$organizer, $event, $session]) }}" class="card space-y-3" data-confirm="Kasse jetzt abschliessen?">@csrf
         <h2 class="font-semibold">Kassenabschluss</h2>
         <div class="text-sm text-slate-600">Bargeld laut System: <strong>{{ \App\Support\Money::format($stats['expected_cash'], $event->currency) }}</strong> (inkl. Anfangsbestand)</div>
         <x-field name="counted_cash" :label="'Gezähltes Bargeld ('.$event->currency.')'" inputmode="decimal" required />
