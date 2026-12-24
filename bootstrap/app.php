@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Middleware\PrepareInstallation;
+use App\Http\Middleware\RequireInstallation;
+use App\Http\Middleware\ResolveTenant;
+use App\Http\Middleware\VisitorScheduler;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,18 +25,18 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(prepend: [
-            \App\Http\Middleware\PrepareInstallation::class,
-            \App\Http\Middleware\RequireInstallation::class,
+            PrepareInstallation::class,
+            RequireInstallation::class,
         ], append: [
-            \App\Http\Middleware\ResolveTenant::class,
-            \App\Http\Middleware\VisitorScheduler::class,
+            ResolveTenant::class,
+            VisitorScheduler::class,
         ]);
 
         // Muss vor der Cookie-Verschlüsselung laufen (die Prioritätenliste sortiert sonst EncryptCookies nach vorn),
         // weil der APP_KEY vor der ersten Einrichtung noch fehlt.
         $middleware->prependToPriorityList(
-            before: \Illuminate\Cookie\Middleware\EncryptCookies::class,
-            prepend: \App\Http\Middleware\PrepareInstallation::class,
+            before: EncryptCookies::class,
+            prepend: PrepareInstallation::class,
         );
 
         $middleware->validateCsrfTokens(except: ['webhooks/*', 'cron/*', 's/*']);

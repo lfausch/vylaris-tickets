@@ -141,7 +141,7 @@ class PersonalizedTicketsTest extends TestCase
         $this->actingAs($this->owner)->get(route('organizer.attendees.index', [$this->organizer, $this->event]))->assertOk()->assertSee('Anna Muster')->assertSee('geb. 12.03.1990');
         $csv = $this->actingAs($this->owner)->get(route('organizer.attendees.export', [$this->organizer, $this->event]))->streamedContent();
         $this->assertStringContainsString('Geburtsdatum', $csv);
-        $this->assertStringContainsString("\"Anna Muster\";12.03.1990;Bern;anna@example.ch", $csv);
+        $this->assertStringContainsString('"Anna Muster";12.03.1990;Bern;anna@example.ch', $csv);
     }
 
     public function test_scanner_shows_birthdate_for_age_checks(): void

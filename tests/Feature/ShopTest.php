@@ -9,13 +9,13 @@ use App\Mail\WaitlistMail;
 use App\Models\Event;
 use App\Models\Order;
 use App\Models\Organizer;
-use App\Models\Seat;
+use App\Models\Reseller;
 use App\Models\Ticket;
 use App\Models\TicketType;
-use App\Models\User;
 use App\Models\WaitlistEntry;
 use App\Services\OrderService;
 use App\Services\TicketPdf;
+use App\Services\WaitlistService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -345,7 +345,7 @@ class ShopTest extends TestCase
         $this->place([$this->normal->id => 1]);
         WaitlistEntry::create(['event_id' => $this->event->id, 'ticket_type_id' => $this->normal->id, 'name' => 'W', 'email' => 'w@example.ch', 'quantity' => 1]);
 
-        $this->assertSame(0, app(\App\Services\WaitlistService::class)->notifyFor($this->event));
+        $this->assertSame(0, app(WaitlistService::class)->notifyFor($this->event));
         Mail::assertNotSent(WaitlistMail::class);
     }
 
@@ -385,7 +385,7 @@ class ShopTest extends TestCase
 
     public function test_reseller_domain_only_shows_own_organizers(): void
     {
-        $reseller = \App\Models\Reseller::create(['name' => 'R', 'slug' => 'r', 'domain' => 'tickets.r.ch']);
+        $reseller = Reseller::create(['name' => 'R', 'slug' => 'r', 'domain' => 'tickets.r.ch']);
 
         $this->get('http://tickets.r.ch/v/verein-a')->assertNotFound();
 

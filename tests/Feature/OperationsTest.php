@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\Order;
 use App\Models\Organizer;
 use App\Models\Report;
+use App\Models\ScanPairing;
 use App\Models\Ticket;
 use App\Models\TicketType;
 use App\Models\User;
@@ -195,7 +196,7 @@ class OperationsTest extends TestCase
 
         $this->actingAs($this->scanner)->get(route('organizer.scan.display', [$this->organizer, $this->event]))->assertOk()->assertSee('Kopplung starten');
         $this->actingAs($this->scanner)->post(route('organizer.scan.display.pair', [$this->organizer, $this->event]))->assertRedirect();
-        $pairing = \App\Models\ScanPairing::firstOrFail();
+        $pairing = ScanPairing::firstOrFail();
         $this->actingAs($this->scanner)->get(route('organizer.scan.display', [$this->organizer, $this->event]))->assertOk()->assertSee($pairing->code);
 
         // Smartphone (ohne Login) öffnet die Scanner-Seite per Token und scannt

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Event;
+use Illuminate\Support\Str;
 
 /** Kalendereinträge: iCalendar-Datei (.ics) und Google-Kalender-Link. */
 class CalendarExport
@@ -31,7 +32,7 @@ class CalendarExport
             $lines[] = 'LOCATION:'.$this->esc(trim($event->venue_name.', '.$event->venue_address, ', '));
         }
 
-        $lines[] = 'DESCRIPTION:'.$this->esc(trim(\Illuminate\Support\Str::limit(strip_tags((string) $event->description), 300)."\n".$url));
+        $lines[] = 'DESCRIPTION:'.$this->esc(trim(Str::limit(strip_tags((string) $event->description), 300)."\n".$url));
         $lines[] = 'URL:'.$url;
         $lines[] = 'END:VEVENT';
         $lines[] = 'END:VCALENDAR';
@@ -54,7 +55,7 @@ class CalendarExport
 
     private function esc(string $text): string
     {
-        return str_replace(["\\", ';', ',', "\r\n", "\n", "\r"], ['\\\\', '\;', '\,', '\n', '\n', '\n'], $text);
+        return str_replace(['\\', ';', ',', "\r\n", "\n", "\r"], ['\\\\', '\;', '\,', '\n', '\n', '\n'], $text);
     }
 
     /** Zeilen auf 75 Oktette umbrechen (RFC 5545), ohne Mehrbyte-Zeichen zu zerteilen. */

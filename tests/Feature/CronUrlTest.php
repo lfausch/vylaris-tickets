@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Services\SystemCheck;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class CronUrlTest extends TestCase

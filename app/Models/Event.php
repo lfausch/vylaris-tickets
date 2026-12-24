@@ -5,9 +5,12 @@ namespace App\Models;
 use App\Enums\EventStatus;
 use App\Enums\EventType;
 use App\Enums\SeatingMode;
+use App\Support\AttendeeFields;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 class Event extends Model
 {
@@ -44,12 +47,12 @@ class Event extends Model
     /** Zusatzangaben pro Ticket (der Name ist bei personalisierten Tickets immer Pflicht). */
     public function attendeeFields(): array
     {
-        return $this->personalize_tickets ? array_values(array_intersect(\App\Support\AttendeeFields::keys(), $this->attendee_fields ?? [])) : [];
+        return $this->personalize_tickets ? array_values(array_intersect(AttendeeFields::keys(), $this->attendee_fields ?? [])) : [];
     }
 
     public function coverUrl(): ?string
     {
-        return $this->cover_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->cover_path) : null;
+        return $this->cover_path ? Storage::disk('public')->url($this->cover_path) : null;
     }
 
     public function categoryLabel(): ?string
@@ -130,7 +133,7 @@ class Event extends Model
     /** Ist der Vorverkauf zum angegebenen Zeitpunkt offen? */
     public function isOnSale(?\DateTimeInterface $at = null): bool
     {
-        $at = $at ? \Illuminate\Support\Carbon::instance($at) : now();
+        $at = $at ? Carbon::instance($at) : now();
 
         return $this->status === EventStatus::Published
             && ! $this->is_blocked

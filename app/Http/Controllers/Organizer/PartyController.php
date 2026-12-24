@@ -4,16 +4,19 @@ namespace App\Http\Controllers\Organizer;
 
 use App\Http\Controllers\Controller;
 use App\Mail\PartyInvitationMail;
+use App\Mail\PartyMessageMail;
 use App\Models\Organizer;
 use App\Models\Party;
 use App\Models\PartyComment;
 use App\Models\PartyGuest;
+use App\Models\PartyGuestEvent;
 use App\Models\PartyItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Einladungen (ohne Ticketverkauf): Gästeliste, Versand, Zu-/Absagen, Mitbringliste, Kommentare. */
@@ -49,7 +52,7 @@ class PartyController extends Controller
 
         return view('organizer.parties.show', [
             'organizer' => $organizer, 'party' => $party, 'counts' => $party->counts(),
-            'activity' => \App\Models\PartyGuestEvent::with('guest')->where('party_id', $party->id)->latest('id')->limit(30)->get(),
+            'activity' => PartyGuestEvent::with('guest')->where('party_id', $party->id)->latest('id')->limit(30)->get(),
         ]);
     }
 
@@ -225,7 +228,7 @@ class PartyController extends Controller
         $failed = 0;
         foreach ($guests->get() as $guest) {
             try {
-                Mail::to($guest->email)->send(new \App\Mail\PartyMessageMail($party, $guest, $data['subject'], $data['body']));
+                Mail::to($guest->email)->send(new PartyMessageMail($party, $guest, $data['subject'], $data['body']));
                 $sent++;
             } catch (\Throwable $e) {
                 report($e);
@@ -338,7 +341,7 @@ class PartyController extends Controller
         try {
             $data['schedule'] = Party::parseSchedule($data['schedule_text'] ?? null);
         } catch (\InvalidArgumentException $e) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['schedule_text' => 'Zeile nicht lesbar: «'.$e->getMessage().'». Schreibe zuerst die Uhrzeit, z. B. «18:00 Apéro».']);
+            throw ValidationException::withMessages(['schedule_text' => 'Zeile nicht lesbar: «'.$e->getMessage().'». Schreibe zuerst die Uhrzeit, z. B. «18:00 Apéro».']);
         }
         $data['questions'] = Party::parseQuestions($data['questions_text'] ?? null);
         unset($data['schedule_text'], $data['questions_text']);

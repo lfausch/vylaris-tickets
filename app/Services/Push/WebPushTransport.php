@@ -3,8 +3,10 @@
 namespace App\Services\Push;
 
 use App\Models\PushSubscription;
+use GuzzleHttp\Client;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
+use Psr\Log\NullLogger;
 
 class WebPushTransport implements PushTransport
 {
@@ -14,7 +16,7 @@ class WebPushTransport implements PushTransport
     {
         $this->client ??= new WebPush([
             'VAPID' => ['subject' => Vapid::subject(), 'publicKey' => Vapid::publicKey(), 'privateKey' => Vapid::keys()['privateKey']],
-        ], ['TTL' => 3600, 'urgency' => 'normal'], new \GuzzleHttp\Client(['timeout' => 8, 'connect_timeout' => 5, 'http_errors' => false]), null, null, null, new \Psr\Log\NullLogger);
+        ], ['TTL' => 3600, 'urgency' => 'normal'], new Client(['timeout' => 8, 'connect_timeout' => 5, 'http_errors' => false]), null, null, null, new NullLogger);
 
         $report = $this->client->sendOneNotification(
             Subscription::create([

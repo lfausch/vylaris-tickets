@@ -6,7 +6,6 @@ use App\Mail\WaitlistMail;
 use App\Models\Event;
 use App\Models\Seat;
 use App\Models\Ticket;
-use App\Models\WaitlistEntry;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 

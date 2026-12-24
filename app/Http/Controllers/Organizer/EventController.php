@@ -7,6 +7,7 @@ use App\Enums\EventType;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Organizer;
+use App\Support\AttendeeFields;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -165,7 +166,7 @@ class EventController extends Controller
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'access_key' => ['nullable', 'string', 'min:4', 'max:60'],
             'attendee_fields' => ['nullable', 'array'],
-            'attendee_fields.*' => [Rule::in(\App\Support\AttendeeFields::keys())],
+            'attendee_fields.*' => [Rule::in(AttendeeFields::keys())],
         ]);
         unset($data['cover']);
 

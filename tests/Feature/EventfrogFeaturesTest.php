@@ -10,6 +10,7 @@ use App\Models\Organizer;
 use App\Models\User;
 use App\Services\CheckinService;
 use App\Services\OrderService;
+use App\Services\TicketPdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
@@ -146,7 +147,7 @@ class EventfrogFeaturesTest extends TestCase
 
         $order = $this->paidOrder();
         $this->get(route('order.show', $order->access_token))->assertOk()->assertSee('#10b981', false)->assertSee('Keine Glasflaschen');
-        $this->assertStringStartsWith('%PDF', app(\App\Services\TicketPdf::class)->render($order));
+        $this->assertStringStartsWith('%PDF', app(TicketPdf::class)->render($order));
 
         $this->actingAs($this->owner)->put(route('organizer.settings.update', $this->organizer), [
             'name' => 'Verein A', 'country' => 'CH', 'default_currency' => 'CHF', 'remove_logo' => '1', 'ticket_color' => '#zzz',

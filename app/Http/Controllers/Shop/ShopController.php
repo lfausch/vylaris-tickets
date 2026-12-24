@@ -7,16 +7,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Organizer;
 use App\Models\Report;
-use App\Models\Ticket;
 use App\Models\WaitlistEntry;
+use App\Services\CalendarExport;
 use App\Services\OrderService;
+use App\Services\Push\PushNotifier;
+use App\Services\SeatMapData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class ShopController extends Controller
 {
-
     public function organizer(Organizer $organizer)
     {
         $this->guardOrganizer($organizer);
@@ -127,7 +128,7 @@ class ShopController extends Controller
         );
 
         if ($entry->wasRecentlyCreated) {
-            app(\App\Services\Push\PushNotifier::class)->toOrganizer(
+            app(PushNotifier::class)->toOrganizer(
                 $organizer, 'waitlist', 'Neue Warteliste-Anmeldung · '.$organizer->name,
                 $entry->name.' · '.$entry->quantity.'× · '.$event->title, route('organizer.events.show', [$organizer->slug, $event->slug], false), 'waitlist-'.$event->id,
             );
@@ -148,7 +149,7 @@ class ShopController extends Controller
 
         $event->reports()->create($data);
 
-        app(\App\Services\Push\PushNotifier::class)->toAdmins('report', 'Neue Meldung', $event->title.': '.(Report::REASONS[$data['reason']] ?? $data['reason']), route('admin.reports.index', [], false), 'report');
+        app(PushNotifier::class)->toAdmins('report', 'Neue Meldung', $event->title.': '.(Report::REASONS[$data['reason']] ?? $data['reason']), route('admin.reports.index', [], false), 'report');
 
         return back()->with('status', 'Danke für deine Meldung. Wir prüfen den Hinweis.');
     }
@@ -174,7 +175,7 @@ class ShopController extends Controller
         $this->guardEvent($request, $organizer, $event);
         abort_if($this->isLocked($request, $event), 403);
 
-        return response(app(\App\Services\CalendarExport::class)->ics($event), 200, [
+        return response(app(CalendarExport::class)->ics($event), 200, [
             'Content-Type' => 'text/calendar; charset=utf-8',
             'Content-Disposition' => 'attachment; filename="'.$event->slug.'.ics"',
         ]);
@@ -223,6 +224,6 @@ class ShopController extends Controller
 
     private function seatData(Event $event): array
     {
-        return app(\App\Services\SeatMapData::class)->for($event);
+        return app(SeatMapData::class)->for($event);
     }
 }

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Organizer;
 use App\Models\User;
 use App\Services\Installer;
 use App\Support\EnvFile;
@@ -39,7 +38,8 @@ class InstallerTest extends TestCase
     /** Umgebungsprüfungen (MySQL-Treiber, Build-Dateien …) sind in der Testumgebung nicht aussagekräftig. */
     private function lenientInstaller(): void
     {
-        $this->app->singleton(Installer::class, fn () => new class extends Installer {
+        $this->app->singleton(Installer::class, fn () => new class extends Installer
+        {
             public function requirementsMet(): bool
             {
                 return true;

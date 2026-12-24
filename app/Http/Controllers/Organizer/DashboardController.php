@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Organizer;
 use App\Http\Controllers\Controller;
 use App\Models\Organizer;
 use App\Models\Ticket;
+use App\Models\TicketType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -86,7 +87,7 @@ class DashboardController extends Controller
 
         $events = $organizer->events();
         $hasEvent = (clone $events)->exists();
-        $hasTicket = $hasEvent && \App\Models\TicketType::whereIn('event_id', (clone $events)->pluck('id'))->exists();
+        $hasTicket = $hasEvent && TicketType::whereIn('event_id', (clone $events)->pluck('id'))->exists();
         $published = (clone $events)->where('status', 'published')->exists();
         $payments = filled($organizer->iban) || ! empty($organizer->payment_settings);
         $team = $organizer->users()->count() > 1;

@@ -7,7 +7,10 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use RuntimeException;
+use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\Process;
 use ZipArchive;
 
 /**
@@ -226,7 +229,7 @@ class Updater
             return '';
         }
 
-        return (string) \Illuminate\Support\Str::markdown($notes, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
+        return (string) Str::markdown($notes, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
     }
 
     /** Gibt die gecachte Prüfung zurück, ohne das Netzwerk zu verwenden (z. B. für Hinweise im Dashboard). */
@@ -576,7 +579,7 @@ class Updater
         }
 
         try {
-            $process = new \Symfony\Component\Process\Process([...$command, ...$args], null, ['HOME' => sys_get_temp_dir(), 'COMPOSER_HOME' => sys_get_temp_dir()], null, 30);
+            $process = new Process([...$command, ...$args], null, ['HOME' => sys_get_temp_dir(), 'COMPOSER_HOME' => sys_get_temp_dir()], null, 30);
             $process->run();
 
             return $process->isSuccessful();
@@ -599,7 +602,7 @@ class Updater
         $candidates[] = PHP_BINDIR.'/php';
         $candidates[] = '/opt/plesk/php/'.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION.'/bin/php';
         try {
-            $found = (new \Symfony\Component\Process\ExecutableFinder)->find('php', null, $this->searchDirs());
+            $found = (new ExecutableFinder)->find('php', null, $this->searchDirs());
             $found && $candidates[] = $found;
         } catch (\Throwable) {
         }
@@ -626,7 +629,7 @@ class Updater
         $configured = (string) config('tickets.composer', '');
         $configured !== '' && $candidates[] = $configured;
         try {
-            $found = (new \Symfony\Component\Process\ExecutableFinder)->find('composer', null, $this->searchDirs());
+            $found = (new ExecutableFinder)->find('composer', null, $this->searchDirs());
             $found && $candidates[] = $found;
         } catch (\Throwable) {
         }
@@ -660,7 +663,7 @@ class Updater
         $home = $this->base.'/storage/app/composer-home';
         File::ensureDirectoryExists($home);
 
-        $process = new \Symfony\Component\Process\Process(
+        $process = new Process(
             [...$command, 'install', '--no-dev', '--no-interaction', '--no-scripts', '--prefer-dist', '--optimize-autoloader'],
             $dir, [
                 'COMPOSER_HOME' => $home, 'HOME' => $home, 'COMPOSER_NO_INTERACTION' => '1', 'COMPOSER_ALLOW_SUPERUSER' => '1',

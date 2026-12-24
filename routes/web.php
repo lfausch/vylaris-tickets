@@ -1,18 +1,31 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\CronController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Install\InstallController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Organizer;
+use App\Http\Controllers\PartyGuestController;
+use App\Http\Controllers\PushController;
+use App\Http\Controllers\PwaController;
 use App\Http\Controllers\Reseller;
+use App\Http\Controllers\Scanner\RemoteScannerController;
+use App\Http\Controllers\Shop\OrderController;
+use App\Http\Controllers\Shop\ShopController;
+use App\Http\Controllers\Webhook\PaymentWebhookController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', \App\Http\Controllers\HomeController::class)->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 // Einrichtungsassistent (nach der Einrichtung gesperrt, siehe RequireInstallation)
 Route::prefix('installation')->name('install.')->group(function () {
-    $c = \App\Http\Controllers\Install\InstallController::class;
+    $c = InstallController::class;
     Route::get('/', [$c, 'welcome'])->name('welcome');
     Route::post('/token', [$c, 'token'])->middleware('throttle:10,1')->name('token');
     Route::get('/datenbank', [$c, 'database'])->name('database');
@@ -31,41 +44,41 @@ Route::prefix('installation')->name('install.')->group(function () {
 });
 
 // Web-App (PWA)
-Route::get('/manifest.webmanifest', [\App\Http\Controllers\PwaController::class, 'manifest'])->name('pwa.manifest');
-Route::get('/pwa-icon/{purpose}-{size}.png', [\App\Http\Controllers\PwaController::class, 'icon'])->whereNumber('size')->name('pwa.icon');
-Route::get('/sw.js', [\App\Http\Controllers\PwaController::class, 'serviceWorker'])->name('pwa.sw');
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/pwa-icon/{purpose}-{size}.png', [PwaController::class, 'icon'])->whereNumber('size')->name('pwa.icon');
+Route::get('/sw.js', [PwaController::class, 'serviceWorker'])->name('pwa.sw');
 // Scheduler per URL auslösen (für Hoster ohne Befehlszeilen-Cron)
-Route::match(['get', 'post'], '/cron/{token}', \App\Http\Controllers\CronController::class)->middleware('throttle:30,1')->name('cron');
-Route::get('/offline', [\App\Http\Controllers\PwaController::class, 'offline'])->name('pwa.offline');
+Route::match(['get', 'post'], '/cron/{token}', CronController::class)->middleware('throttle:30,1')->name('cron');
+Route::get('/offline', [PwaController::class, 'offline'])->name('pwa.offline');
 
 // Smartphone als Kamera-Scanner (Zugriff über Token der Kopplung)
-Route::get('/scanner', [\App\Http\Controllers\Scanner\RemoteScannerController::class, 'entry'])->name('scanner.entry');
-Route::post('/scanner', [\App\Http\Controllers\Scanner\RemoteScannerController::class, 'join'])->middleware('throttle:8,1')->name('scanner.join');
-Route::get('/s/{token}', [\App\Http\Controllers\Scanner\RemoteScannerController::class, 'show'])->middleware('throttle:60,1')->name('scanner.show');
-Route::post('/s/{token}/pruefen', [\App\Http\Controllers\Scanner\RemoteScannerController::class, 'check'])->middleware('throttle:240,1')->name('scanner.check');
-Route::get('/s/{token}/offline', [\App\Http\Controllers\Scanner\RemoteScannerController::class, 'offline'])->middleware('throttle:20,1')->name('scanner.offline');
-Route::post('/s/{token}/sync', [\App\Http\Controllers\Scanner\RemoteScannerController::class, 'sync'])->middleware('throttle:60,1')->name('scanner.sync');
-Route::post('/s/{token}/ping', [\App\Http\Controllers\Scanner\RemoteScannerController::class, 'ping'])->middleware('throttle:60,1')->name('scanner.ping');
+Route::get('/scanner', [RemoteScannerController::class, 'entry'])->name('scanner.entry');
+Route::post('/scanner', [RemoteScannerController::class, 'join'])->middleware('throttle:8,1')->name('scanner.join');
+Route::get('/s/{token}', [RemoteScannerController::class, 'show'])->middleware('throttle:60,1')->name('scanner.show');
+Route::post('/s/{token}/pruefen', [RemoteScannerController::class, 'check'])->middleware('throttle:240,1')->name('scanner.check');
+Route::get('/s/{token}/offline', [RemoteScannerController::class, 'offline'])->middleware('throttle:20,1')->name('scanner.offline');
+Route::post('/s/{token}/sync', [RemoteScannerController::class, 'sync'])->middleware('throttle:60,1')->name('scanner.sync');
+Route::post('/s/{token}/ping', [RemoteScannerController::class, 'ping'])->middleware('throttle:60,1')->name('scanner.ping');
 
 // Öffentlicher Shop
 Route::scopeBindings()->prefix('v/{organizer:slug}')->name('shop.')->group(function () {
-    Route::get('/', [\App\Http\Controllers\Shop\ShopController::class, 'organizer'])->name('organizer');
-    Route::get('/{event:slug}', [\App\Http\Controllers\Shop\ShopController::class, 'event'])->name('event');
-    Route::post('/{event:slug}/bestellen', [\App\Http\Controllers\Shop\ShopController::class, 'order'])->middleware('throttle:20,1')->name('order');
-    Route::post('/{event:slug}/warteliste', [\App\Http\Controllers\Shop\ShopController::class, 'waitlist'])->middleware('throttle:10,1')->name('waitlist');
-    Route::post('/{event:slug}/melden', [\App\Http\Controllers\Shop\ShopController::class, 'report'])->middleware('throttle:5,1')->name('report');
-    Route::post('/{event:slug}/freischalten', [\App\Http\Controllers\Shop\ShopController::class, 'unlock'])->middleware('throttle:10,1')->name('unlock');
-    Route::get('/{event:slug}/kalender.ics', [\App\Http\Controllers\Shop\ShopController::class, 'calendar'])->name('calendar');
+    Route::get('/', [ShopController::class, 'organizer'])->name('organizer');
+    Route::get('/{event:slug}', [ShopController::class, 'event'])->name('event');
+    Route::post('/{event:slug}/bestellen', [ShopController::class, 'order'])->middleware('throttle:20,1')->name('order');
+    Route::post('/{event:slug}/warteliste', [ShopController::class, 'waitlist'])->middleware('throttle:10,1')->name('waitlist');
+    Route::post('/{event:slug}/melden', [ShopController::class, 'report'])->middleware('throttle:5,1')->name('report');
+    Route::post('/{event:slug}/freischalten', [ShopController::class, 'unlock'])->middleware('throttle:10,1')->name('unlock');
+    Route::get('/{event:slug}/kalender.ics', [ShopController::class, 'calendar'])->name('calendar');
 });
 
-Route::get('/bestellung/{token}', [\App\Http\Controllers\Shop\OrderController::class, 'show'])->name('order.show');
-Route::get('/bestellung/{token}/tickets.pdf', [\App\Http\Controllers\Shop\OrderController::class, 'pdf'])->name('order.pdf');
+Route::get('/bestellung/{token}', [OrderController::class, 'show'])->name('order.show');
+Route::get('/bestellung/{token}/tickets.pdf', [OrderController::class, 'pdf'])->name('order.pdf');
 
-Route::post('/webhooks/mollie/{organizer:slug}', [\App\Http\Controllers\Webhook\PaymentWebhookController::class, 'mollie'])->name('webhooks.mollie');
-Route::post('/webhooks/stripe/{organizer:slug}', [\App\Http\Controllers\Webhook\PaymentWebhookController::class, 'stripe'])->name('webhooks.stripe');
+Route::post('/webhooks/mollie/{organizer:slug}', [PaymentWebhookController::class, 'mollie'])->name('webhooks.mollie');
+Route::post('/webhooks/stripe/{organizer:slug}', [PaymentWebhookController::class, 'stripe'])->name('webhooks.stripe');
 
 Route::prefix('g/{token}')->name('party.')->middleware('throttle:60,1')->group(function () {
-    $c = \App\Http\Controllers\PartyGuestController::class;
+    $c = PartyGuestController::class;
     Route::get('/', [$c, 'show'])->name('show');
     Route::post('/antwort', [$c, 'rsvp'])->middleware('throttle:15,1')->name('rsvp');
     Route::get('/kalender.ics', [$c, 'calendar'])->name('calendar');
@@ -75,8 +88,8 @@ Route::prefix('g/{token}')->name('party.')->middleware('throttle:60,1')->group(f
     Route::post('/kommentar', [$c, 'comment'])->middleware('throttle:10,1')->name('comment');
 });
 
-Route::get('/einladung/{token}', [\App\Http\Controllers\InvitationController::class, 'show'])->middleware('throttle:30,1')->name('invitation.show');
-Route::post('/einladung/{token}', [\App\Http\Controllers\InvitationController::class, 'accept'])->middleware('throttle:10,1')->name('invitation.accept');
+Route::get('/einladung/{token}', [InvitationController::class, 'show'])->middleware('throttle:30,1')->name('invitation.show');
+Route::post('/einladung/{token}', [InvitationController::class, 'accept'])->middleware('throttle:10,1')->name('invitation.accept');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -89,7 +102,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     // Kurzadresse: «/kunden» öffnet die Kundenliste des aktuell gewählten (sonst ersten) Veranstalters.
-    Route::get('/kunden', function (\Illuminate\Http\Request $request) {
+    Route::get('/kunden', function (Request $request) {
         $organizers = $request->user()->organizers()->orderBy('name')->get();
         $current = (string) $request->session()->get('current_tenant');
         $organizer = $organizers->first(fn ($o) => 'organizer:'.$o->id === $current) ?? $organizers->first();
@@ -97,15 +110,15 @@ Route::middleware('auth')->group(function () {
         return $organizer ? redirect()->route('organizer.customers.index', $organizer) : redirect()->route('dashboard');
     })->name('customers.shortcut');
     Route::get('/mandant/{type}/{id}', [DashboardController::class, 'switch'])->whereNumber('id')->name('tenant.switch');
-    Route::get('/konto', [\App\Http\Controllers\AccountController::class, 'edit'])->name('account.edit');
-    Route::put('/konto', [\App\Http\Controllers\AccountController::class, 'update'])->name('account.update');
-    Route::get('/konto/benachrichtigungen', [\App\Http\Controllers\PushController::class, 'edit'])->name('push.edit');
-    Route::put('/konto/benachrichtigungen', [\App\Http\Controllers\PushController::class, 'update'])->name('push.update');
-    Route::post('/konto/push', [\App\Http\Controllers\PushController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');
-    Route::delete('/konto/push', [\App\Http\Controllers\PushController::class, 'unsubscribe'])->name('push.unsubscribe');
-    Route::delete('/konto/push/{id}', [\App\Http\Controllers\PushController::class, 'destroy'])->whereNumber('id')->name('push.destroy');
-    Route::post('/konto/push/test', [\App\Http\Controllers\PushController::class, 'test'])->middleware('throttle:6,1')->name('push.test');
-    Route::put('/konto/passwort', [\App\Http\Controllers\AccountController::class, 'password'])->middleware('throttle:10,1')->name('account.password');
+    Route::get('/konto', [AccountController::class, 'edit'])->name('account.edit');
+    Route::put('/konto', [AccountController::class, 'update'])->name('account.update');
+    Route::get('/konto/benachrichtigungen', [PushController::class, 'edit'])->name('push.edit');
+    Route::put('/konto/benachrichtigungen', [PushController::class, 'update'])->name('push.update');
+    Route::post('/konto/push', [PushController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');
+    Route::delete('/konto/push', [PushController::class, 'unsubscribe'])->name('push.unsubscribe');
+    Route::delete('/konto/push/{id}', [PushController::class, 'destroy'])->whereNumber('id')->name('push.destroy');
+    Route::post('/konto/push/test', [PushController::class, 'test'])->middleware('throttle:6,1')->name('push.test');
+    Route::put('/konto/passwort', [AccountController::class, 'password'])->middleware('throttle:10,1')->name('account.password');
 
     // Plattform-Administration
     Route::prefix('admin')->name('admin.')->middleware('can:platform-admin')->group(function () {

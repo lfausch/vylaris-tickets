@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\Payments\PaymentSync;
 use App\Services\TicketPdf;
+use App\Support\Code128;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -25,7 +26,7 @@ class OrderController extends Controller
             'organizer' => $order->event->organizer,
             'tickets' => $order->tickets->where('status', 'valid'),
             'qr' => fn (string $code) => $pdf->qr($code),
-            'barcode' => fn (string $code) => \App\Support\Code128::png($code, 2, 56),
+            'barcode' => fn (string $code) => Code128::png($code, 2, 56),
         ]);
     }
 

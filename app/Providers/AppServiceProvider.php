@@ -3,22 +3,27 @@
 namespace App\Providers;
 
 use App\Models\Organizer;
+use App\Models\Report;
 use App\Models\Reseller;
 use App\Models\User;
+use App\Services\Installer;
+use App\Services\Push\PushTransport;
+use App\Services\Push\WebPushTransport;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(\App\Services\Installer::class);
-        $this->app->bind(\App\Services\Push\PushTransport::class, \App\Services\Push\WebPushTransport::class);
+        $this->app->singleton(Installer::class);
+        $this->app->bind(PushTransport::class, WebPushTransport::class);
     }
 
     public function boot(): void
     {
-        \Illuminate\Support\Facades\View::composer('admin._subnav', fn ($view) => $view->with('openReports', \App\Models\Report::where('status', 'open')->count()));
+        View::composer('admin._subnav', fn ($view) => $view->with('openReports', Report::where('status', 'open')->count()));
 
         Gate::define('platform-admin', fn (User $user) => $user->is_platform_admin);
         Gate::define('manage-reseller', fn (User $user, Reseller $reseller) => $user->canManageReseller($reseller));

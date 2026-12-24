@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\SystemCheck;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
@@ -13,6 +14,6 @@ Schedule::command('tickets:check-updates')->dailyAt('08:15')->withoutOverlapping
 
 // Lebenszeichen, damit der Admin-Bereich erkennt, ob der Cron-Eintrag eingerichtet ist.
 Schedule::call(function () {
-    Cache::put(\App\Services\SystemCheck::HEARTBEAT_KEY, now()->timestamp, 3600);
-    Cache::put(\App\Services\SystemCheck::SOURCE_KEY, \App\Services\SystemCheck::$viaVisitors ? 'visitors' : 'cron', 3600);
+    Cache::put(SystemCheck::HEARTBEAT_KEY, now()->timestamp, 3600);
+    Cache::put(SystemCheck::SOURCE_KEY, SystemCheck::$viaVisitors ? 'visitors' : 'cron', 3600);
 })->everyMinute()->name('heartbeat');

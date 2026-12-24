@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Mail\PartyInvitationMail;
+use App\Mail\PartyMessageMail;
+use App\Mail\PartyResponseMail;
 use App\Models\Organizer;
 use App\Models\Party;
 use App\Models\User;
@@ -164,7 +166,7 @@ class PartyTest extends TestCase
         $this->assertSame('18:00', $party->schedule[0]['time']); // sortiert
         $this->assertCount(2, $party->questions);
         $this->assertSame(['Fleisch', 'Vegi'], $party->questions[0]['options']);
-        $this->assertStringContainsString("18:00 Apéro", $party->scheduleText());
+        $this->assertStringContainsString('18:00 Apéro', $party->scheduleText());
 
         $this->actingAs($this->user)->post(route('organizer.parties.store', $this->organizer), ['title' => 'X', 'starts_at' => now()->addDay()->format('Y-m-d\TH:i'), 'theme' => 'ocean', 'font' => 'modern', 'schedule_text' => 'Apéro um sechs'])
             ->assertSessionHasErrors('schedule_text');
@@ -193,13 +195,13 @@ class PartyTest extends TestCase
         $c = $party->guests()->create(['name' => 'Cara', 'email' => 'c@example.ch']); // nie eingeladen
 
         $this->post(route('party.rsvp', $a->token), ['response' => 'yes'])->assertSessionHasNoErrors();
-        Mail::assertSent(\App\Mail\PartyResponseMail::class, fn ($m) => $m->hasTo('a@example.ch') && count($m->attachments()) === 1);
+        Mail::assertSent(PartyResponseMail::class, fn ($m) => $m->hasTo('a@example.ch') && count($m->attachments()) === 1);
         $this->post(route('party.rsvp', $a->token), ['response' => 'no']);
-        Mail::assertSent(\App\Mail\PartyResponseMail::class, fn ($m) => $m->guest->response === 'no' && count($m->attachments()) === 0);
+        Mail::assertSent(PartyResponseMail::class, fn ($m) => $m->guest->response === 'no' && count($m->attachments()) === 0);
 
         $this->actingAs($this->user)->post(route('organizer.parties.message', [$this->organizer, $party]), ['audience' => 'yes', 'subject' => 'Ortswechsel', 'body' => 'Wir treffen uns im Park.'])->assertSessionHas('status');
-        Mail::assertSent(\App\Mail\PartyMessageMail::class, 1);
-        Mail::assertSent(\App\Mail\PartyMessageMail::class, fn ($m) => $m->hasTo('b@example.ch'));
+        Mail::assertSent(PartyMessageMail::class, 1);
+        Mail::assertSent(PartyMessageMail::class, fn ($m) => $m->hasTo('b@example.ch'));
         $this->actingAs($this->user)->post(route('organizer.parties.message', [$this->organizer, $party]), ['audience' => 'all', 'subject' => '', 'body' => 'x'])->assertSessionHasErrors('subject');
 
         // Automatische Erinnerung: nur eingeladene Gäste ohne Antwort, nur einmal.

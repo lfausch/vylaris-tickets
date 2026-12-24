@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\Order;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
@@ -19,7 +20,7 @@ class EventReminderMail extends Mailable
 
         return new Envelope(
             subject: 'Erinnerung: '.$event->title.' – '.$event->starts_at->translatedFormat('d.m.Y, H:i').' Uhr',
-            replyTo: $replyTo ? [new \Illuminate\Mail\Mailables\Address($replyTo)] : [],
+            replyTo: $replyTo ? [new Address($replyTo)] : [],
         );
     }
 

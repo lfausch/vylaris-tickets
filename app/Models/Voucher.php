@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 class Voucher extends Model
 {
@@ -42,7 +43,7 @@ class Voucher extends Model
     /** Ist der Code zum Zeitpunkt für die angegebene Ticketart einlösbar? */
     public function isRedeemable(?TicketType $ticketType = null, ?\DateTimeInterface $at = null): bool
     {
-        $at = $at ? \Illuminate\Support\Carbon::instance($at) : now();
+        $at = $at ? Carbon::instance($at) : now();
 
         return $this->is_active
             && ($this->max_uses === null || $this->used_count < $this->max_uses)

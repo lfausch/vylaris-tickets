@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Enums\OrganizerRole;
 use App\Enums\ResellerRole;
+use App\Http\Controllers\Controller;
 use App\Models\Organizer;
 use App\Models\Reseller;
 use App\Models\User;

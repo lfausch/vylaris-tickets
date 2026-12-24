@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Exceptions\CheckoutException;
-use App\Support\AttendeeFields;
 use App\Mail\BankTransferMail;
 use App\Mail\OrderPaidMail;
 use App\Models\CashSession;
@@ -15,7 +14,10 @@ use App\Models\TicketType;
 use App\Models\User;
 use App\Models\Voucher;
 use App\Services\Payments\PaymentGateway;
+use App\Services\Push\PushNotifier;
+use App\Support\AttendeeFields;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -587,7 +589,7 @@ class OrderService
             $order->loadMissing('event.organizer');
             $event = $order->event;
             $organizer = $event->organizer;
-            $push = app(\App\Services\Push\PushNotifier::class);
+            $push = app(PushNotifier::class);
             $url = route('organizer.orders.show', [$organizer->slug, $event->slug, $order->id], false);
             $count = $order->tickets()->count();
             $body = $order->customer_name.' · '.$count.' '.($count === 1 ? 'Ticket' : 'Tickets').' · '.$order->total().' · '.$event->title;
@@ -601,7 +603,7 @@ class OrderService
             }
 
             foreach ($event->ticketTypes()->whereNotNull('quota')->get() as $type) {
-                if ($type->remaining() === 0 && \Illuminate\Support\Facades\Cache::add('push.soldout.'.$type->id, 1, 6 * 3600)) {
+                if ($type->remaining() === 0 && Cache::add('push.soldout.'.$type->id, 1, 6 * 3600)) {
                     $push->toOrganizer($organizer, 'sold_out', 'Ausverkauft · '.$organizer->name, $type->name.' · '.$event->title, route('organizer.events.show', [$organizer->slug, $event->slug], false), 'soldout-'.$type->id);
                 }
             }

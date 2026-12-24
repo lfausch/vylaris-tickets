@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Organizer;
-use App\Models\Reseller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 

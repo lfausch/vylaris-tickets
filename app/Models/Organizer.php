@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Organizer extends Model
 {
@@ -50,7 +51,7 @@ class Organizer extends Model
 
     public function logoUrl(): ?string
     {
-        return $this->logo_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->logo_path) : null;
+        return $this->logo_path ? Storage::disk('public')->url($this->logo_path) : null;
     }
 
     /** Farbe für Tickets: eigene Wahl, sonst Reseller, sonst Plattform. */
@@ -74,7 +75,7 @@ class Organizer extends Model
         return $this->belongsTo(Reseller::class);
     }
 
-    public function parties(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function parties(): HasMany
     {
         return $this->hasMany(Party::class);
     }

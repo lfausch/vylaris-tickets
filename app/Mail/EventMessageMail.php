@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\Event;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
@@ -16,7 +17,7 @@ class EventMessageMail extends Mailable
     {
         return new Envelope(
             subject: $this->subjectLine,
-            replyTo: $this->replyAddress ? [new \Illuminate\Mail\Mailables\Address($this->replyAddress)] : [],
+            replyTo: $this->replyAddress ? [new Address($this->replyAddress)] : [],
         );
     }
 

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Organizer;
 use App\Models\User;
 use App\Services\OrderService;
+use App\Services\TicketPdf;
 use App\Support\Code128;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -53,6 +54,6 @@ class BarcodeTest extends TestCase
 
         $this->actingAs($user)->get(route('organizer.scan.show', [$organizer, $event]))->assertOk()->assertSee('Handscanner bereit');
         $this->get(route('order.show', $order->access_token))->assertOk()->assertSee('alt="Strichcode"', false);
-        $this->assertStringStartsWith('%PDF', app(\App\Services\TicketPdf::class)->render($order));
+        $this->assertStringStartsWith('%PDF', app(TicketPdf::class)->render($order));
     }
 }

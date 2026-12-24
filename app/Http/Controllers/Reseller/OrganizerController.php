@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Reseller;
 
 use App\Enums\OrganizerRole;
 use App\Http\Controllers\Controller;
+use App\Mail\InvitationMail;
+use App\Models\Invitation;
 use App\Models\Organizer;
 use App\Models\Reseller;
 use App\Models\User;
@@ -11,8 +13,6 @@ use App\Support\Slugger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Mail\InvitationMail;
-use App\Models\Invitation;
 use Illuminate\Support\Facades\Mail;
 
 class OrganizerController extends Controller

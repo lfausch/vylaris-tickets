@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Dotenv\Dotenv;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -31,7 +32,7 @@ class EnvFile
             return null;
         }
 
-        $parsed = \Dotenv\Dotenv::parse((string) file_get_contents($this->path));
+        $parsed = Dotenv::parse((string) file_get_contents($this->path));
 
         return $parsed[$key] ?? null;
     }

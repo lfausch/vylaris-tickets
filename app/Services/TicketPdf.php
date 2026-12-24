@@ -2,12 +2,16 @@
 
 namespace App\Services;
 
+use App\Models\Event;
 use App\Models\Order;
-use chillerlan\QRCode\Output\QROutputInterface;
+use App\Models\Organizer;
+use App\Support\Code128;
+use chillerlan\QRCode\Output\QRGdImagePNG;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Illuminate\Support\Facades\Storage;
 
 class TicketPdf
 {
@@ -32,7 +36,7 @@ class TicketPdf
             'dark' => $this->mix($order->event->organizer->ticketColor(), '#0b1020', 0.55),
             'brandName' => $order->event->organizer->reseller?->displayName() ?? config('tickets.name'),
             'qr' => fn (string $code) => $this->qr($code),
-            'barcode' => fn (string $code) => \App\Support\Code128::png($code, 3, 70),
+            'barcode' => fn (string $code) => Code128::png($code, 3, 70),
         ])->render();
 
         $options = new Options;
@@ -52,7 +56,7 @@ class TicketPdf
     private const HERO_H = 430;
 
     /** Kopfbild des Tickets (Cover oder Farbverlauf) als JPEG-Data-URI, passend zum Seitenverhältnis des Kopfbereichs. */
-    private function heroImage(\App\Models\Event $event, string $color): ?string
+    private function heroImage(Event $event, string $color): ?string
     {
         try {
             [$r, $g, $b] = $this->rgb($color);
@@ -62,7 +66,7 @@ class TicketPdf
 
             $cover = null;
             if ($event->cover_path) {
-                $raw = \Illuminate\Support\Facades\Storage::disk('public')->get($event->cover_path);
+                $raw = Storage::disk('public')->get($event->cover_path);
                 $cover = $raw ? @imagecreatefromstring($raw) : null;
             }
 
@@ -124,14 +128,14 @@ class TicketPdf
     }
 
     /** Logo als PNG-Data-URI (Dompdf liest keine WebP-Dateien und keine Remote-Bilder). */
-    private function logoData(\App\Models\Organizer $organizer): ?string
+    private function logoData(Organizer $organizer): ?string
     {
         if (! $organizer->logo_path) {
             return null;
         }
 
         try {
-            $raw = \Illuminate\Support\Facades\Storage::disk('public')->get($organizer->logo_path);
+            $raw = Storage::disk('public')->get($organizer->logo_path);
             $img = $raw ? @imagecreatefromstring($raw) : false;
             if (! $img) {
                 return null;
@@ -150,7 +154,7 @@ class TicketPdf
     public function qr(string $content): string
     {
         return (new QRCode(new QROptions([
-            'outputInterface' => \chillerlan\QRCode\Output\QRGdImagePNG::class,
+            'outputInterface' => QRGdImagePNG::class,
             'scale' => 8,
             'outputBase64' => true,
             'quietzoneSize' => 2,

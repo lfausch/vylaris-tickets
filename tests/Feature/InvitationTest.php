@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Enums\OrganizerRole;
 use App\Enums\ResellerRole;
 use App\Mail\InvitationMail;
-use App\Mail\OrderPaidMail;
 use App\Models\Invitation;
 use App\Models\Organizer;
 use App\Models\Reseller;

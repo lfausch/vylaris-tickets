@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Organizer;
 
-use App\Exceptions\CheckoutException;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Order;
 use App\Models\Organizer;
+use App\Models\Ticket;
 use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -128,7 +128,7 @@ class OrderController extends Controller
     private function stats(Event $event): array
     {
         $paid = Order::where('event_id', $event->id)->where('status', 'paid');
-        $tickets = \App\Models\Ticket::where('event_id', $event->id)->where('status', 'valid')->whereHas('order', fn ($q) => $q->where('status', 'paid'));
+        $tickets = Ticket::where('event_id', $event->id)->where('status', 'valid')->whereHas('order', fn ($q) => $q->where('status', 'paid'));
 
         return [
             'revenue' => (int) (clone $paid)->sum('total_cents'),

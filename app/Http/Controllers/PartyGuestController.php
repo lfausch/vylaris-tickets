@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\PartyHostNotificationMail;
+use App\Mail\PartyResponseMail;
 use App\Models\PartyComment;
 use App\Models\PartyGuest;
 use App\Models\PartyItem;
 use App\Services\PartyCalendar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 /** Öffentliche Einladungsseite. Der Zugang erfolgt ausschliesslich über den persönlichen Link des Gastes. */
 class PartyGuestController extends Controller
@@ -83,7 +86,7 @@ class PartyGuestController extends Controller
         $contact = $party->organizer->contact_email;
         if ($party->notify_host && $contact && $before !== [$guest->response, (int) $guest->companions]) {
             try {
-                \Illuminate\Support\Facades\Mail::to($contact)->send(new \App\Mail\PartyHostNotificationMail($party->load('organizer.reseller'), $guest, $before[0]));
+                Mail::to($contact)->send(new PartyHostNotificationMail($party->load('organizer.reseller'), $guest, $before[0]));
             } catch (\Throwable $e) {
                 report($e);
             }
@@ -91,7 +94,7 @@ class PartyGuestController extends Controller
 
         if ($guest->email) {
             try {
-                \Illuminate\Support\Facades\Mail::to($guest->email)->send(new \App\Mail\PartyResponseMail($party->load('organizer.reseller'), $guest));
+                Mail::to($guest->email)->send(new PartyResponseMail($party->load('organizer.reseller'), $guest));
             } catch (\Throwable $e) {
                 report($e); // Die Antwort ist gespeichert, nur die Bestätigung ging nicht raus.
             }

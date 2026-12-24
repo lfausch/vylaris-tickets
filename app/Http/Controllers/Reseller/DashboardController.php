@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Reseller;
 
 use App\Http\Controllers\Controller;
+use App\Models\Invitation;
 use App\Models\Reseller;
 
 class DashboardController extends Controller
@@ -16,7 +17,7 @@ class DashboardController extends Controller
             'eventLimit' => $reseller->max_events_per_organizer,
             'nearLimit' => $reseller->max_events_per_organizer === null ? collect() : $reseller->organizers()->withCount('events')->orderByDesc('events_count')->limit(5)->get()
                 ->filter(fn ($o) => Reseller::percent($o->events_count, $reseller->max_events_per_organizer) >= 80)->values(),
-            'pendingInvitations' => \App\Models\Invitation::pending()->whereHas('organizer', fn ($q) => $q->where('reseller_id', $reseller->id))->count(),
+            'pendingInvitations' => Invitation::pending()->whereHas('organizer', fn ($q) => $q->where('reseller_id', $reseller->id))->count(),
         ]);
     }
 }
