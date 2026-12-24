@@ -101,7 +101,7 @@ Scheitert das Update in der Administration, lässt es sich auf dem Server neu an
 4. Wartungsmodus, Dateien austauschen (`.env`, `storage` und Uploads bleiben unberührt), Migrationen
 5. Bei einem Fehler: Migrationen zurück, Dateien aus der Sicherung wiederherstellen, Wartungsmodus beenden
 
-Die Version einer Installation ist der Release-Tag (z. B. `v1.26.0`). Da die ZIP-Datei keinen Node-Build enthält, liegen die gebauten Assets (`public/build`) im Repository. Der Workflow `.github/workflows/build-assets.yml` baut und committet sie automatisch auf `canary`, sobald sich Frontend-Dateien ändern. Vor dem Veröffentlichen eines Releases sollte dieser Lauf durch sein. Branches, Release-Workflows und Versionierung: [docs/RELEASES.md](docs/RELEASES.md).
+Die Version einer Installation ist der Release-Tag (z. B. `v1.26.1`). Da die ZIP-Datei keinen Node-Build enthält, liegen die gebauten Assets (`public/build`) im Repository. Der Workflow `.github/workflows/build-assets.yml` baut und committet sie automatisch auf `canary`, sobald sich Frontend-Dateien ändern. Vor dem Veröffentlichen eines Releases sollte dieser Lauf durch sein. Branches, Release-Workflows und Versionierung: [docs/RELEASES.md](docs/RELEASES.md).
 
 Bausteine der Oberfläche (Bestätigungsdialog, Doppelklick-Schutz, Toasts, Fehlerseiten): [docs/UI.md](docs/UI.md).
 
